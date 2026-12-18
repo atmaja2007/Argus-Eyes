@@ -1,0 +1,437 @@
+account_id,account_name,account_type,country,kyc_tier,account_age_days,declared_monthly_income
+ACC-EMP-001,Northstar Retail Payroll,Corporate,US,Tier-3,2634,440381.26
+ACC-EMP-002,Metro Grocery Payroll,Corporate,DE,Tier-3,2846,629078.66
+ACC-EMP-003,Apex Cloud Hosting Payroll,Corporate,GB,Tier-3,935,832204.32
+ACC-EMP-004,Greenleaf Energy Payroll,Corporate,CA,Tier-3,2602,693826.94
+ACC-EMP-005,Harbor Logistics Payroll,Corporate,DE,Tier-3,1020,448781.73
+ACC-EMP-006,Civic Transit Payroll,Corporate,DE,Tier-3,1626,796538.44
+ACC-EMP-007,Summit Telecom Payroll,Corporate,CA,Tier-3,2309,720615.98
+ACC-EMP-008,Solstice Pharmacy Payroll,Corporate,DE,Tier-3,1808,285884.27
+ACC-EMP-009,Vanguard Freight Payroll,Corporate,US,Tier-3,2086,166586.6
+ACC-EMP-010,Bluewater Coffee Payroll,Corporate,SG,Tier-3,2769,581115.01
+ACC-EMP-011,Atlas Hardware Payroll,Corporate,US,Tier-3,2595,378803.96
+ACC-EMP-012,Keystone Utilities Payroll,Corporate,US,Tier-3,3126,771978.42
+ACC-MER-001,Northstar Retail #1,Merchant,CA,Tier-3,2123,74900.94
+ACC-MER-002,Metro Grocery #2,Merchant,GB,Tier-3,1453,43979.77
+ACC-MER-003,Apex Cloud Hosting #3,Merchant,DE,Tier-3,781,175025.04
+ACC-MER-004,Greenleaf Energy #4,Merchant,AU,Tier-3,2051,233339.5
+ACC-MER-005,Harbor Logistics #5,Merchant,DE,Tier-3,1150,110944.24
+ACC-MER-006,Civic Transit #6,Merchant,US,Tier-3,1459,73841.63
+ACC-MER-007,Summit Telecom #7,Merchant,DE,Tier-3,729,132519.51
+ACC-MER-008,Solstice Pharmacy #8,Merchant,GB,Tier-3,937,172311.87
+ACC-MER-009,Vanguard Freight #9,Merchant,AU,Tier-3,1389,205699.03
+ACC-MER-010,Bluewater Coffee #10,Merchant,CA,Tier-3,1955,99035.16
+ACC-MER-011,Atlas Hardware #11,Merchant,CA,Tier-3,2239,199976.69
+ACC-MER-012,Keystone Utilities #12,Merchant,AU,Tier-3,1283,94107.26
+ACC-MER-013,Northstar Retail #13,Merchant,GB,Tier-3,1917,63649.26
+ACC-MER-014,Metro Grocery #14,Merchant,AU,Tier-3,879,36509.27
+ACC-MER-015,Apex Cloud Hosting #15,Merchant,CA,Tier-3,2141,171294.43
+ACC-MER-016,Greenleaf Energy #16,Merchant,DE,Tier-3,1966,195049.45
+ACC-MER-017,Harbor Logistics #17,Merchant,DE,Tier-3,1436,151591.95
+ACC-MER-018,Civic Transit #18,Merchant,US,Tier-3,750,58478.67
+ACC-MER-019,Summit Telecom #19,Merchant,DE,Tier-3,1887,131574.72
+ACC-MER-020,Solstice Pharmacy #20,Merchant,AU,Tier-3,1665,191824.77
+ACC-MER-021,Vanguard Freight #21,Merchant,DE,Tier-3,1814,148483.78
+ACC-MER-022,Bluewater Coffee #22,Merchant,US,Tier-3,1652,97309.77
+ACC-MER-023,Atlas Hardware #23,Merchant,CA,Tier-3,516,124527.06
+ACC-MER-024,Keystone Utilities #24,Merchant,AU,Tier-3,911,118748.37
+ACC-MER-025,Northstar Retail #25,Merchant,AU,Tier-3,2284,82957.59
+ACC-MER-026,Metro Grocery #26,Merchant,AU,Tier-3,575,92683.7
+ACC-MER-027,Apex Cloud Hosting #27,Merchant,AU,Tier-3,1081,170692.89
+ACC-MER-028,Greenleaf Energy #28,Merchant,US,Tier-3,1647,195699.13
+ACC-B2B-001,Vendor Patel Supply LLC,Business,SG,Tier-3,1762,206299.27
+ACC-B2B-002,Vendor Vance Supply LLC,Business,NL,Tier-3,2046,120110.25
+ACC-B2B-003,Vendor Kowalski Supply LLC,Business,GB,Tier-3,543,92417.23
+ACC-B2B-004,Vendor Chen Supply LLC,Business,DE,Tier-3,1872,226275.8
+ACC-B2B-005,Vendor Alvarez Supply LLC,Business,DE,Tier-3,806,240376.12
+ACC-B2B-006,Vendor Okafor Supply LLC,Business,SG,Tier-3,789,310675.34
+ACC-B2B-007,Vendor Lindqvist Supply LLC,Business,NL,Tier-3,1347,197167.64
+ACC-B2B-008,Vendor Sharma Supply LLC,Business,GB,Tier-3,1072,286901.73
+ACC-B2B-009,Vendor Moreau Supply LLC,Business,DE,Tier-3,1187,91553.97
+ACC-B2B-010,Vendor Takahashi Supply LLC,Business,GB,Tier-3,724,406283.16
+ACC-B2B-011,Vendor Haddad Supply LLC,Business,GB,Tier-3,2226,311894.57
+ACC-B2B-012,Vendor Reyes Supply LLC,Business,NL,Tier-3,1005,408903.5
+ACC-B2B-013,Vendor Mercer Supply LLC,Business,GB,Tier-3,1979,318080.47
+ACC-B2B-014,Vendor Novak Supply LLC,Business,DE,Tier-3,1353,158006.96
+ACC-B2B-015,Vendor Sterling Supply LLC,Business,US,Tier-3,683,384936.86
+ACC-B2B-016,Vendor Gupta Supply LLC,Business,US,Tier-3,1365,132850.81
+ACC-B2B-017,Vendor Fischer Supply LLC,Business,DE,Tier-3,1081,268519.04
+ACC-B2B-018,Vendor Rossi Supply LLC,Business,NL,Tier-3,835,368381.14
+ACC-B2B-019,Vendor Brooks Supply LLC,Business,US,Tier-3,1941,319006.66
+ACC-B2B-020,Vendor Kim Supply LLC,Business,DE,Tier-3,1320,285831.18
+ACC-RET-0001,Aarav Patel,Personal,US,Tier-3,1710,3788.0
+ACC-RET-0002,Elena Vance,Personal,DE,Tier-2,1269,8579.69
+ACC-RET-0003,Marcus Kowalski,Personal,US,Tier-2,1044,4009.81
+ACC-RET-0004,Priya Chen,Personal,US,Tier-2,1719,13623.91
+ACC-RET-0005,Liam Alvarez,Personal,AU,Tier-2,1702,9713.71
+ACC-RET-0006,Sofia Okafor,Personal,GB,Tier-3,239,8442.95
+ACC-RET-0007,Noah Lindqvist,Personal,CA,Tier-2,2230,8493.9
+ACC-RET-0008,Zara Sharma,Personal,DE,Tier-3,1465,9489.22
+ACC-RET-0009,Kenji Moreau,Personal,CA,Tier-2,1420,6679.36
+ACC-RET-0010,Amara Takahashi,Personal,CA,Tier-3,1544,3052.86
+ACC-RET-0011,Lucas Haddad,Personal,GB,Tier-3,2344,4440.91
+ACC-RET-0012,Maya Reyes,Personal,GB,Tier-2,1631,10665.21
+ACC-RET-0013,Devon Mercer,Personal,US,Tier-3,916,11305.84
+ACC-RET-0014,Nadia Novak,Personal,AU,Tier-2,2193,13517.34
+ACC-RET-0015,Omar Sterling,Personal,AU,Tier-2,783,9291.77
+ACC-RET-0016,Chloe Gupta,Personal,CA,Tier-3,1151,12256.54
+ACC-RET-0017,Vikram Fischer,Personal,AU,Tier-3,1010,6203.74
+ACC-RET-0018,Hannah Rossi,Personal,DE,Tier-2,1529,13751.71
+ACC-RET-0019,Mateo Brooks,Personal,US,Tier-2,611,7890.64
+ACC-RET-0020,Leila Kim,Personal,AU,Tier-3,2780,11558.71
+ACC-RET-0021,Julian Patel,Personal,AU,Tier-3,2513,8870.64
+ACC-RET-0022,Sana Vance,Personal,CA,Tier-3,1007,10541.44
+ACC-RET-0023,Owen Kowalski,Personal,CA,Tier-2,1158,11537.44
+ACC-RET-0024,Iris Chen,Personal,GB,Tier-3,867,5619.36
+ACC-RET-0025,Aarav Okafor,Personal,US,Tier-3,501,4593.43
+ACC-RET-0026,Elena Lindqvist,Personal,DE,Tier-3,649,13032.38
+ACC-RET-0027,Marcus Sharma,Personal,US,Tier-2,694,11895.64
+ACC-RET-0028,Priya Moreau,Personal,GB,Tier-3,2726,4483.6
+ACC-RET-0029,Liam Takahashi,Personal,AU,Tier-2,216,4342.32
+ACC-RET-0030,Sofia Haddad,Personal,US,Tier-2,1955,8724.06
+ACC-RET-0031,Noah Reyes,Personal,AU,Tier-3,1998,5137.38
+ACC-RET-0032,Zara Mercer,Personal,AU,Tier-3,2286,11446.11
+ACC-RET-0033,Kenji Novak,Personal,AU,Tier-2,523,13652.48
+ACC-RET-0034,Amara Sterling,Personal,US,Tier-2,1221,8516.43
+ACC-RET-0035,Lucas Gupta,Personal,CA,Tier-3,1916,6151.42
+ACC-RET-0036,Maya Fischer,Personal,AU,Tier-2,2602,9295.82
+ACC-RET-0037,Devon Rossi,Personal,US,Tier-2,1841,4441.97
+ACC-RET-0038,Nadia Brooks,Personal,DE,Tier-3,1278,9773.7
+ACC-RET-0039,Omar Kim,Personal,US,Tier-3,2624,8268.36
+ACC-RET-0040,Chloe Patel,Personal,DE,Tier-2,2236,4076.98
+ACC-RET-0041,Vikram Vance,Personal,GB,Tier-3,2353,5521.9
+ACC-RET-0042,Hannah Kowalski,Personal,GB,Tier-3,1570,12952.55
+ACC-RET-0043,Mateo Chen,Personal,DE,Tier-3,1760,7177.95
+ACC-RET-0044,Leila Alvarez,Personal,AU,Tier-3,1295,12949.64
+ACC-RET-0045,Julian Okafor,Personal,GB,Tier-2,1369,5568.95
+ACC-RET-0046,Sana Lindqvist,Personal,AU,Tier-3,2134,4031.75
+ACC-RET-0047,Owen Sharma,Personal,AU,Tier-3,354,4510.23
+ACC-RET-0048,Iris Moreau,Personal,US,Tier-2,2340,4483.3
+ACC-RET-0049,Aarav Haddad,Personal,AU,Tier-2,2592,6131.22
+ACC-RET-0050,Elena Reyes,Personal,CA,Tier-2,582,3047.43
+ACC-RET-0051,Marcus Mercer,Personal,DE,Tier-2,325,3424.57
+ACC-RET-0052,Priya Novak,Personal,CA,Tier-3,1728,7405.48
+ACC-RET-0053,Liam Sterling,Personal,AU,Tier-3,1013,13037.56
+ACC-RET-0054,Sofia Gupta,Personal,DE,Tier-2,2409,4923.53
+ACC-RET-0055,Noah Fischer,Personal,AU,Tier-2,800,9483.42
+ACC-RET-0056,Zara Rossi,Personal,AU,Tier-2,1270,7171.29
+ACC-RET-0057,Kenji Brooks,Personal,AU,Tier-2,1552,12551.47
+ACC-RET-0058,Amara Kim,Personal,US,Tier-3,316,3959.62
+ACC-RET-0059,Lucas Patel,Personal,AU,Tier-3,2390,14260.98
+ACC-RET-0060,Maya Vance,Personal,GB,Tier-3,2281,10317.05
+ACC-RET-0061,Devon Kowalski,Personal,DE,Tier-2,2220,9072.0
+ACC-RET-0062,Nadia Chen,Personal,GB,Tier-3,1527,8214.75
+ACC-RET-0063,Omar Alvarez,Personal,DE,Tier-3,1188,5917.62
+ACC-RET-0064,Chloe Okafor,Personal,US,Tier-3,546,7677.61
+ACC-RET-0065,Vikram Lindqvist,Personal,DE,Tier-3,789,7086.79
+ACC-RET-0066,Hannah Sharma,Personal,DE,Tier-3,1038,10823.2
+ACC-RET-0067,Mateo Moreau,Personal,GB,Tier-3,957,13521.27
+ACC-RET-0068,Leila Takahashi,Personal,AU,Tier-2,1439,9064.59
+ACC-RET-0069,Julian Haddad,Personal,AU,Tier-3,2403,12211.38
+ACC-RET-0070,Sana Reyes,Personal,CA,Tier-3,1575,6171.42
+ACC-RET-0071,Owen Mercer,Personal,US,Tier-2,2105,10929.14
+ACC-RET-0072,Iris Novak,Personal,CA,Tier-2,2435,9988.24
+ACC-RET-0073,Aarav Gupta,Personal,DE,Tier-3,429,3788.57
+ACC-RET-0074,Elena Fischer,Personal,CA,Tier-2,2632,14018.9
+ACC-RET-0075,Marcus Rossi,Personal,US,Tier-3,2278,11956.7
+ACC-RET-0076,Priya Brooks,Personal,AU,Tier-3,2263,5764.59
+ACC-RET-0077,Liam Kim,Personal,DE,Tier-2,1725,10009.14
+ACC-RET-0078,Sofia Patel,Personal,US,Tier-3,628,9497.44
+ACC-RET-0079,Noah Vance,Personal,CA,Tier-3,1400,11737.9
+ACC-RET-0080,Zara Kowalski,Personal,AU,Tier-3,2274,9815.24
+ACC-RET-0081,Kenji Chen,Personal,US,Tier-2,2619,4170.11
+ACC-RET-0082,Amara Alvarez,Personal,DE,Tier-3,409,7697.72
+ACC-RET-0083,Lucas Okafor,Personal,AU,Tier-3,2208,6703.56
+ACC-RET-0084,Maya Lindqvist,Personal,DE,Tier-3,2533,5965.26
+ACC-RET-0085,Devon Sharma,Personal,DE,Tier-2,1134,4644.06
+ACC-RET-0086,Nadia Moreau,Personal,AU,Tier-3,567,7923.48
+ACC-RET-0087,Omar Takahashi,Personal,DE,Tier-3,1184,9270.02
+ACC-RET-0088,Chloe Haddad,Personal,AU,Tier-3,2632,8408.62
+ACC-RET-0089,Vikram Reyes,Personal,US,Tier-3,1166,11197.79
+ACC-RET-0090,Hannah Mercer,Personal,AU,Tier-2,2672,12751.24
+ACC-RET-0091,Mateo Novak,Personal,AU,Tier-2,1849,9682.62
+ACC-RET-0092,Leila Sterling,Personal,US,Tier-2,1977,8115.52
+ACC-RET-0093,Julian Gupta,Personal,DE,Tier-2,2342,8165.01
+ACC-RET-0094,Sana Fischer,Personal,GB,Tier-2,1338,13545.77
+ACC-RET-0095,Owen Rossi,Personal,DE,Tier-2,2226,14465.31
+ACC-RET-0096,Iris Brooks,Personal,US,Tier-2,2483,12591.69
+ACC-RET-0097,Aarav Patel,Personal,US,Tier-3,458,10588.51
+ACC-RET-0098,Elena Vance,Personal,US,Tier-2,1883,13295.29
+ACC-RET-0099,Marcus Kowalski,Personal,AU,Tier-2,255,4473.36
+ACC-RET-0100,Priya Chen,Personal,AU,Tier-2,2215,13454.47
+ACC-RET-0101,Liam Alvarez,Personal,GB,Tier-2,1899,2863.53
+ACC-RET-0102,Sofia Okafor,Personal,US,Tier-3,315,12177.34
+ACC-RET-0103,Noah Lindqvist,Personal,AU,Tier-3,805,3469.61
+ACC-RET-0104,Zara Sharma,Personal,DE,Tier-3,2278,11833.67
+ACC-RET-0105,Kenji Moreau,Personal,AU,Tier-3,2009,3269.77
+ACC-RET-0106,Amara Takahashi,Personal,CA,Tier-2,708,8703.01
+ACC-RET-0107,Lucas Haddad,Personal,CA,Tier-3,2132,12758.23
+ACC-RET-0108,Maya Reyes,Personal,CA,Tier-3,586,5058.59
+ACC-RET-0109,Devon Mercer,Personal,US,Tier-3,889,14268.4
+ACC-RET-0110,Nadia Novak,Personal,DE,Tier-2,1782,10010.81
+ACC-RET-0111,Omar Sterling,Personal,US,Tier-3,290,11102.07
+ACC-RET-0112,Chloe Gupta,Personal,CA,Tier-2,633,4947.34
+ACC-RET-0113,Vikram Fischer,Personal,GB,Tier-3,2747,11973.75
+ACC-RET-0114,Hannah Rossi,Personal,GB,Tier-3,1847,4498.02
+ACC-RET-0115,Mateo Brooks,Personal,GB,Tier-2,2658,9562.8
+ACC-RET-0116,Leila Kim,Personal,CA,Tier-3,2013,13804.95
+ACC-RET-0117,Julian Patel,Personal,US,Tier-3,568,7527.2
+ACC-RET-0118,Sana Vance,Personal,AU,Tier-2,1422,4368.91
+ACC-RET-0119,Owen Kowalski,Personal,AU,Tier-2,908,7806.47
+ACC-RET-0120,Iris Chen,Personal,DE,Tier-3,1780,7618.19
+ACC-RET-0121,Aarav Okafor,Personal,US,Tier-2,1251,9683.18
+ACC-RET-0122,Elena Lindqvist,Personal,DE,Tier-2,1010,7695.28
+ACC-RET-0123,Marcus Sharma,Personal,CA,Tier-2,1422,9497.76
+ACC-RET-0124,Priya Moreau,Personal,GB,Tier-3,1662,10381.0
+ACC-RET-0125,Liam Takahashi,Personal,CA,Tier-2,1889,12012.96
+ACC-RET-0126,Sofia Haddad,Personal,GB,Tier-3,1618,10124.35
+ACC-RET-0127,Noah Reyes,Personal,CA,Tier-3,1124,11419.46
+ACC-RET-0128,Zara Mercer,Personal,CA,Tier-3,2502,8692.51
+ACC-RET-0129,Kenji Novak,Personal,DE,Tier-3,1543,6479.07
+ACC-RET-0130,Amara Sterling,Personal,CA,Tier-3,2373,4155.52
+ACC-RET-0131,Lucas Gupta,Personal,US,Tier-3,368,3450.14
+ACC-RET-0132,Maya Fischer,Personal,US,Tier-2,915,4824.04
+ACC-RET-0133,Devon Rossi,Personal,DE,Tier-3,1002,2971.79
+ACC-RET-0134,Nadia Brooks,Personal,CA,Tier-3,2347,7155.46
+ACC-RET-0135,Omar Kim,Personal,DE,Tier-3,582,4200.17
+ACC-RET-0136,Chloe Patel,Personal,CA,Tier-3,1136,14446.93
+ACC-RET-0137,Vikram Vance,Personal,CA,Tier-2,2202,10845.68
+ACC-RET-0138,Hannah Kowalski,Personal,US,Tier-3,2028,10298.4
+ACC-RET-0139,Mateo Chen,Personal,GB,Tier-2,208,8943.53
+ACC-RET-0140,Leila Alvarez,Personal,CA,Tier-2,609,12584.76
+ACC-RET-0141,Julian Okafor,Personal,AU,Tier-3,2771,12617.12
+ACC-RET-0142,Sana Lindqvist,Personal,AU,Tier-2,2774,8044.47
+ACC-RET-0143,Owen Sharma,Personal,AU,Tier-2,1208,11637.36
+ACC-RET-0144,Iris Moreau,Personal,US,Tier-3,1316,4562.87
+ACC-RET-0145,Aarav Haddad,Personal,GB,Tier-3,654,3322.39
+ACC-RET-0146,Elena Reyes,Personal,DE,Tier-2,790,8535.31
+ACC-RET-0147,Marcus Mercer,Personal,AU,Tier-3,1716,3784.15
+ACC-RET-0148,Priya Novak,Personal,GB,Tier-3,818,10259.79
+ACC-RET-0149,Liam Sterling,Personal,CA,Tier-3,1880,11725.97
+ACC-RET-0150,Sofia Gupta,Personal,DE,Tier-3,332,9112.47
+ACC-RET-0151,Noah Fischer,Personal,AU,Tier-3,1066,8446.1
+ACC-RET-0152,Zara Rossi,Personal,CA,Tier-3,2193,8706.06
+ACC-RET-0153,Kenji Brooks,Personal,CA,Tier-3,2563,12748.21
+ACC-RET-0154,Amara Kim,Personal,GB,Tier-3,1072,9017.51
+ACC-RET-0155,Lucas Patel,Personal,CA,Tier-3,455,13532.85
+ACC-RET-0156,Maya Vance,Personal,DE,Tier-2,1832,6764.61
+ACC-RET-0157,Devon Kowalski,Personal,GB,Tier-2,681,13651.29
+ACC-RET-0158,Nadia Chen,Personal,DE,Tier-2,1354,9802.18
+ACC-RET-0159,Omar Alvarez,Personal,CA,Tier-2,199,11025.49
+ACC-RET-0160,Chloe Okafor,Personal,CA,Tier-3,1840,10058.19
+ACC-RET-0161,Vikram Lindqvist,Personal,AU,Tier-3,1431,13368.94
+ACC-RET-0162,Hannah Sharma,Personal,CA,Tier-3,2068,11949.46
+ACC-RET-0163,Mateo Moreau,Personal,CA,Tier-2,2451,11369.24
+ACC-RET-0164,Leila Takahashi,Personal,AU,Tier-3,1333,10453.0
+ACC-RET-0165,Julian Haddad,Personal,CA,Tier-3,2720,6172.27
+ACC-RET-0166,Sana Reyes,Personal,AU,Tier-3,2102,6853.97
+ACC-RET-0167,Owen Mercer,Personal,US,Tier-2,504,11894.91
+ACC-RET-0168,Iris Novak,Personal,AU,Tier-3,1463,8240.19
+ACC-RET-0169,Aarav Gupta,Personal,GB,Tier-3,2742,12086.08
+ACC-RET-0170,Elena Fischer,Personal,DE,Tier-3,402,12184.1
+ACC-RET-0171,Marcus Rossi,Personal,GB,Tier-3,2602,3232.56
+ACC-RET-0172,Priya Brooks,Personal,US,Tier-2,1156,4078.6
+ACC-RET-0173,Liam Kim,Personal,AU,Tier-3,1949,11852.53
+ACC-RET-0174,Sofia Patel,Personal,US,Tier-3,2447,12170.2
+ACC-RET-0175,Noah Vance,Personal,GB,Tier-2,308,10076.2
+ACC-RET-0176,Zara Kowalski,Personal,GB,Tier-2,2428,8821.16
+ACC-RET-0177,Kenji Chen,Personal,GB,Tier-2,1954,7495.86
+ACC-RET-0178,Amara Alvarez,Personal,DE,Tier-3,2526,5580.6
+ACC-RET-0179,Lucas Okafor,Personal,CA,Tier-2,2414,12784.13
+ACC-RET-0180,Maya Lindqvist,Personal,AU,Tier-3,963,7444.2
+ACC-RET-0181,Devon Sharma,Personal,US,Tier-3,900,4994.85
+ACC-RET-0182,Nadia Moreau,Personal,DE,Tier-2,402,11196.38
+ACC-RET-0183,Omar Takahashi,Personal,CA,Tier-3,2295,6267.44
+ACC-RET-0184,Chloe Haddad,Personal,DE,Tier-2,1248,9526.0
+ACC-RET-0185,Vikram Reyes,Personal,US,Tier-3,2793,9763.99
+ACC-RET-0186,Hannah Mercer,Personal,US,Tier-3,1208,8613.92
+ACC-RET-0187,Mateo Novak,Personal,GB,Tier-3,532,3585.85
+ACC-RET-0188,Leila Sterling,Personal,GB,Tier-2,709,8103.38
+ACC-RET-0189,Julian Gupta,Personal,AU,Tier-2,1842,7718.47
+ACC-RET-0190,Sana Fischer,Personal,AU,Tier-3,2693,9128.02
+ACC-RET-0191,Owen Rossi,Personal,AU,Tier-3,925,5550.64
+ACC-RET-0192,Iris Brooks,Personal,CA,Tier-3,1032,8995.64
+ACC-RET-0193,Aarav Patel,Personal,AU,Tier-3,2124,10445.24
+ACC-RET-0194,Elena Vance,Personal,US,Tier-2,964,6573.16
+ACC-RET-0195,Marcus Kowalski,Personal,US,Tier-3,587,6113.99
+ACC-RET-0196,Priya Chen,Personal,US,Tier-3,1651,11970.74
+ACC-RET-0197,Liam Alvarez,Personal,DE,Tier-3,1328,14438.01
+ACC-RET-0198,Sofia Okafor,Personal,CA,Tier-3,1947,13359.88
+ACC-RET-0199,Noah Lindqvist,Personal,GB,Tier-2,2243,9377.4
+ACC-RET-0200,Zara Sharma,Personal,GB,Tier-3,446,13977.59
+ACC-RET-0201,Kenji Moreau,Personal,DE,Tier-3,1523,3219.36
+ACC-RET-0202,Amara Takahashi,Personal,AU,Tier-2,2694,3280.63
+ACC-RET-0203,Lucas Haddad,Personal,US,Tier-2,824,8124.88
+ACC-RET-0204,Maya Reyes,Personal,GB,Tier-2,1532,3396.24
+ACC-RET-0205,Devon Mercer,Personal,AU,Tier-3,472,3508.18
+ACC-RET-0206,Nadia Novak,Personal,AU,Tier-2,2009,6334.24
+ACC-RET-0207,Omar Sterling,Personal,CA,Tier-3,1212,2819.43
+ACC-RET-0208,Chloe Gupta,Personal,GB,Tier-3,473,2814.43
+ACC-RET-0209,Vikram Fischer,Personal,US,Tier-3,1511,6697.2
+ACC-RET-0210,Hannah Rossi,Personal,CA,Tier-3,1310,12642.08
+ACC-RET-0211,Mateo Brooks,Personal,CA,Tier-2,862,5637.05
+ACC-RET-0212,Leila Kim,Personal,AU,Tier-3,1437,5470.56
+ACC-RET-0213,Julian Patel,Personal,DE,Tier-3,1046,3368.26
+ACC-RET-0214,Sana Vance,Personal,CA,Tier-3,1387,4560.31
+ACC-RET-0215,Owen Kowalski,Personal,DE,Tier-2,304,13550.23
+ACC-RET-0216,Iris Chen,Personal,US,Tier-2,204,3166.02
+ACC-RET-0217,Aarav Okafor,Personal,US,Tier-3,469,5627.18
+ACC-RET-0218,Elena Lindqvist,Personal,US,Tier-3,1671,12738.39
+ACC-RET-0219,Marcus Sharma,Personal,CA,Tier-3,192,10043.69
+ACC-RET-0220,Priya Moreau,Personal,CA,Tier-3,606,12809.25
+ACC-RET-0221,Liam Takahashi,Personal,GB,Tier-3,846,8117.15
+ACC-RET-0222,Sofia Haddad,Personal,AU,Tier-3,1760,7029.97
+ACC-RET-0223,Noah Reyes,Personal,DE,Tier-2,2310,12150.8
+ACC-RET-0224,Zara Mercer,Personal,US,Tier-2,1753,7644.11
+ACC-RET-0225,Kenji Novak,Personal,DE,Tier-2,1012,3149.07
+ACC-RET-0226,Amara Sterling,Personal,DE,Tier-2,1087,4736.21
+ACC-RET-0227,Lucas Gupta,Personal,DE,Tier-3,2079,11441.39
+ACC-RET-0228,Maya Fischer,Personal,AU,Tier-3,1010,9747.82
+ACC-RET-0229,Devon Rossi,Personal,GB,Tier-2,510,10909.22
+ACC-RET-0230,Nadia Brooks,Personal,US,Tier-3,633,14403.76
+ACC-RET-0231,Omar Kim,Personal,GB,Tier-2,190,14419.09
+ACC-RET-0232,Chloe Patel,Personal,CA,Tier-2,1711,13298.44
+ACC-RET-0233,Vikram Vance,Personal,US,Tier-3,2486,10074.97
+ACC-RET-0234,Hannah Kowalski,Personal,US,Tier-2,895,9756.44
+ACC-RET-0235,Mateo Chen,Personal,US,Tier-3,952,12584.07
+ACC-RET-0236,Leila Alvarez,Personal,US,Tier-3,227,5505.98
+ACC-RET-0237,Julian Okafor,Personal,AU,Tier-2,2469,9946.01
+ACC-RET-0238,Sana Lindqvist,Personal,US,Tier-3,1630,10728.16
+ACC-RET-0239,Owen Sharma,Personal,CA,Tier-3,2081,11673.54
+ACC-RET-0240,Iris Moreau,Personal,DE,Tier-3,2756,8820.62
+ACC-RET-0241,Aarav Haddad,Personal,AU,Tier-3,212,8886.69
+ACC-RET-0242,Elena Reyes,Personal,CA,Tier-2,1248,13208.98
+ACC-RET-0243,Marcus Mercer,Personal,DE,Tier-3,1214,4547.68
+ACC-RET-0244,Priya Novak,Personal,GB,Tier-2,2699,5134.64
+ACC-RET-0245,Liam Sterling,Personal,AU,Tier-3,2430,5282.12
+ACC-RET-0246,Sofia Gupta,Personal,GB,Tier-3,1410,13076.88
+ACC-RET-0247,Noah Fischer,Personal,DE,Tier-3,1173,11478.08
+ACC-RET-0248,Zara Rossi,Personal,DE,Tier-3,2095,9468.23
+ACC-RET-0249,Kenji Brooks,Personal,CA,Tier-3,454,12927.2
+ACC-RET-0250,Amara Kim,Personal,AU,Tier-2,2271,5191.45
+ACC-RET-0251,Lucas Patel,Personal,CA,Tier-2,2128,14256.93
+ACC-RET-0252,Maya Vance,Personal,AU,Tier-3,1168,13184.58
+ACC-RET-0253,Devon Kowalski,Personal,DE,Tier-2,1213,9922.27
+ACC-RET-0254,Nadia Chen,Personal,CA,Tier-3,1702,9840.76
+ACC-RET-0255,Omar Alvarez,Personal,CA,Tier-3,2630,5101.88
+ACC-RET-0256,Chloe Okafor,Personal,GB,Tier-3,1168,4333.97
+ACC-RET-0257,Vikram Lindqvist,Personal,GB,Tier-3,606,6771.89
+ACC-RET-0258,Hannah Sharma,Personal,US,Tier-2,2681,3957.42
+ACC-RET-0259,Mateo Moreau,Personal,CA,Tier-3,2154,6053.93
+ACC-RET-0260,Leila Takahashi,Personal,CA,Tier-2,709,8907.54
+ACC-RET-0261,Julian Haddad,Personal,US,Tier-2,1407,3328.53
+ACC-RET-0262,Sana Reyes,Personal,US,Tier-3,1441,10434.47
+ACC-RET-0263,Owen Mercer,Personal,DE,Tier-2,1478,5753.5
+ACC-RET-0264,Iris Novak,Personal,US,Tier-3,952,13057.52
+ACC-RET-0265,Aarav Gupta,Personal,DE,Tier-3,2542,14293.69
+ACC-RET-0266,Elena Fischer,Personal,GB,Tier-2,2676,4412.18
+ACC-RET-0267,Marcus Rossi,Personal,AU,Tier-3,977,3934.64
+ACC-RET-0268,Priya Brooks,Personal,AU,Tier-3,2395,9145.66
+ACC-RET-0269,Liam Kim,Personal,CA,Tier-2,613,4675.65
+ACC-RET-0270,Sofia Patel,Personal,US,Tier-3,2412,11401.01
+ACC-RET-0271,Noah Vance,Personal,DE,Tier-3,955,7536.8
+ACC-RET-0272,Zara Kowalski,Personal,US,Tier-3,2171,5219.72
+ACC-RET-0273,Kenji Chen,Personal,DE,Tier-2,2646,13284.63
+ACC-RET-0274,Amara Alvarez,Personal,DE,Tier-2,443,12703.8
+ACC-RET-0275,Lucas Okafor,Personal,DE,Tier-3,650,8063.35
+ACC-RET-0276,Maya Lindqvist,Personal,US,Tier-3,822,12760.62
+ACC-RET-0277,Devon Sharma,Personal,CA,Tier-2,2471,9010.95
+ACC-RET-0278,Nadia Moreau,Personal,DE,Tier-2,830,4686.67
+ACC-RET-0279,Omar Takahashi,Personal,US,Tier-3,2642,11895.1
+ACC-RET-0280,Chloe Haddad,Personal,GB,Tier-3,1536,8998.02
+ACC-RET-0281,Vikram Reyes,Personal,GB,Tier-3,1585,4341.53
+ACC-RET-0282,Hannah Mercer,Personal,GB,Tier-3,509,8439.76
+ACC-RET-0283,Mateo Novak,Personal,AU,Tier-2,2677,9286.67
+ACC-RET-0284,Leila Sterling,Personal,AU,Tier-2,724,3151.64
+ACC-RET-0285,Julian Gupta,Personal,GB,Tier-3,491,6561.94
+ACC-RET-0286,Sana Fischer,Personal,AU,Tier-3,1773,7485.28
+ACC-RET-0287,Owen Rossi,Personal,CA,Tier-2,1573,14366.67
+ACC-RET-0288,Iris Brooks,Personal,US,Tier-3,2323,8284.48
+ACC-RET-0289,Aarav Patel,Personal,AU,Tier-3,580,6794.23
+ACC-RET-0290,Elena Vance,Personal,CA,Tier-2,311,12095.15
+ACC-RET-0291,Marcus Kowalski,Personal,DE,Tier-3,1811,12085.53
+ACC-RET-0292,Priya Chen,Personal,AU,Tier-3,735,7924.48
+ACC-RET-0293,Liam Alvarez,Personal,GB,Tier-2,1854,14422.41
+ACC-RET-0294,Sofia Okafor,Personal,GB,Tier-2,915,8161.67
+ACC-RET-0295,Noah Lindqvist,Personal,DE,Tier-2,518,10197.71
+ACC-RET-0296,Zara Sharma,Personal,CA,Tier-3,1209,6534.13
+ACC-RET-0297,Kenji Moreau,Personal,CA,Tier-3,2082,10521.43
+ACC-RET-0298,Amara Takahashi,Personal,DE,Tier-3,1751,13915.71
+ACC-RET-0299,Lucas Haddad,Personal,CA,Tier-2,1077,10733.7
+ACC-RET-0300,Maya Reyes,Personal,AU,Tier-2,2396,8060.7
+ACC-RET-0301,Devon Mercer,Personal,GB,Tier-3,2518,14404.15
+ACC-RET-0302,Nadia Novak,Personal,CA,Tier-3,1572,6339.02
+ACC-RET-0303,Omar Sterling,Personal,GB,Tier-3,2662,11440.58
+ACC-RET-0304,Chloe Gupta,Personal,GB,Tier-3,1236,11221.46
+ACC-RET-0305,Vikram Fischer,Personal,CA,Tier-3,1513,7705.82
+ACC-RET-0306,Hannah Rossi,Personal,US,Tier-2,1875,7575.43
+ACC-RET-0307,Mateo Brooks,Personal,CA,Tier-2,1332,3873.17
+ACC-RET-0308,Leila Kim,Personal,GB,Tier-3,1928,10556.04
+ACC-RET-0309,Julian Patel,Personal,GB,Tier-2,231,5114.38
+ACC-RET-0310,Sana Vance,Personal,US,Tier-3,2218,5686.16
+ACC-RET-0311,Owen Kowalski,Personal,AU,Tier-2,1929,6019.28
+ACC-RET-0312,Iris Chen,Personal,DE,Tier-2,543,10694.42
+ACC-RET-0313,Aarav Okafor,Personal,AU,Tier-2,2565,9142.32
+ACC-RET-0314,Elena Lindqvist,Personal,CA,Tier-3,2017,9937.71
+ACC-RET-0315,Marcus Sharma,Personal,DE,Tier-3,848,6549.75
+ACC-RET-0316,Priya Moreau,Personal,DE,Tier-3,2737,10819.5
+ACC-RET-0317,Liam Takahashi,Personal,CA,Tier-3,240,13038.76
+ACC-RET-0318,Sofia Haddad,Personal,AU,Tier-3,1778,13750.47
+ACC-RET-0319,Noah Reyes,Personal,AU,Tier-2,2417,9171.22
+ACC-RET-0320,Zara Mercer,Personal,DE,Tier-3,1463,6709.1
+ACC-RET-0321,Kenji Novak,Personal,AU,Tier-3,819,13609.33
+ACC-RET-0322,Amara Sterling,Personal,GB,Tier-3,2389,11516.4
+ACC-RET-0323,Lucas Gupta,Personal,AU,Tier-3,2183,8423.11
+ACC-RET-0324,Maya Fischer,Personal,DE,Tier-2,1375,10344.38
+ACC-RET-0325,Devon Rossi,Personal,DE,Tier-2,938,9655.75
+ACC-RET-0326,Nadia Brooks,Personal,GB,Tier-2,1254,12347.86
+ACC-RET-0327,Omar Kim,Personal,GB,Tier-2,2434,2887.83
+ACC-RET-0328,Chloe Patel,Personal,US,Tier-3,1060,12618.33
+ACC-RET-0329,Vikram Vance,Personal,GB,Tier-3,542,4153.74
+ACC-RET-0330,Hannah Kowalski,Personal,US,Tier-3,1201,5053.31
+ACC-HYD-SRC-01,Compromised Origin 1,Personal,US,Tier-2,1064,4800.0
+ACC-HYD-SRC-02,Compromised Origin 2,Personal,US,Tier-2,454,4800.0
+ACC-HYD-SRC-03,Compromised Origin 3,Personal,US,Tier-2,1161,4800.0
+ACC-HYD-SRC-04,Compromised Origin 4,Personal,US,Tier-2,587,4800.0
+ACC-HYD-SRC-05,Compromised Origin 5,Personal,US,Tier-2,896,4800.0
+ACC-HYD-SRC-06,Compromised Origin 6,Personal,US,Tier-2,913,4800.0
+ACC-HYD-SRC-07,Compromised Origin 7,Personal,US,Tier-2,414,4800.0
+ACC-HYD-SRC-08,Compromised Origin 8,Personal,US,Tier-2,277,4800.0
+ACC-HYD-SRC-09,Compromised Origin 9,Personal,US,Tier-2,1150,4800.0
+ACC-HYD-SRC-10,Compromised Origin 10,Personal,US,Tier-2,912,4800.0
+ACC-HYD-MUL-01,Hydra Mule 1,Personal,GB,Tier-1,16,1900.0
+ACC-HYD-MUL-02,Hydra Mule 2,Personal,US,Tier-1,15,1900.0
+ACC-HYD-MUL-03,Hydra Mule 3,Personal,GB,Tier-1,28,1900.0
+ACC-HYD-MUL-04,Hydra Mule 4,Personal,US,Tier-1,13,1900.0
+ACC-HYD-MUL-05,Hydra Mule 5,Personal,US,Tier-1,36,1900.0
+ACC-HYD-EXT-01,Hydra Offshore Exit 1,Business,AE,Tier-1,89,18000.0
+ACC-HYD-EXT-02,Hydra Offshore Exit 2,Business,CY,Tier-1,54,18000.0
+ACC-CAS-01,Cascade Node 1,Business,US,Tier-2,50,6500.0
+ACC-CAS-02,Cascade Node 2,Business,SG,Tier-2,77,6500.0
+ACC-CAS-03,Cascade Node 3,Personal,SG,Tier-1,27,6500.0
+ACC-CAS-04,Cascade Node 4,Personal,US,Tier-1,42,6500.0
+ACC-CAS-05,Cascade Node 5,Personal,US,Tier-1,47,6500.0
+ACC-CAS-06,Cascade Node 6,Personal,SG,Tier-1,40,6500.0
+ACC-CAS-07,Cascade Node 7,Personal,PA,Tier-1,61,6500.0
+ACC-CAS-08,Cascade Node 8,Personal,US,Tier-1,21,6500.0
+ACC-CAS-09,Cascade Node 9,Personal,SG,Tier-1,48,6500.0
+ACC-CAS-10,Cascade Node 10,Business,NL,Tier-2,20,25000.0
+ACC-CAS-11,Cascade Node 11,Business,US,Tier-2,57,25000.0
+ACC-OUR-01,Ouroboros Shell 1,Business,PA,Tier-1,116,14000.0
+ACC-OUR-02,Ouroboros Shell 2,Business,AE,Tier-1,104,14000.0
+ACC-OUR-03,Ouroboros Shell 3,Business,AE,Tier-1,121,14000.0
+ACC-OUR-04,Ouroboros Shell 4,Business,CY,Tier-1,65,14000.0
+ACC-OUR-05,Ouroboros Shell 5,Business,AE,Tier-1,36,14000.0
+ACC-OUR-06,Ouroboros Shell 6,Business,PA,Tier-1,68,14000.0
+ACC-SIP-COORD,Siphon Coordinator,Business,US,Tier-2,65,11000.0
+ACC-SIP-EXIT,Siphon Offshore Vault,Business,PA,Tier-1,40,22000.0
+ACC-SIP-MUL-01,Siphon MicroMule 1,Personal,US,Tier-1,13,2100.0
+ACC-SIP-MUL-02,Siphon MicroMule 2,Personal,US,Tier-1,9,2100.0
+ACC-SIP-MUL-03,Siphon MicroMule 3,Personal,US,Tier-1,20,2100.0
+ACC-SIP-MUL-04,Siphon MicroMule 4,Personal,US,Tier-1,14,2100.0
+ACC-SIP-MUL-05,Siphon MicroMule 5,Personal,US,Tier-1,12,2100.0
+ACC-SIP-MUL-06,Siphon MicroMule 6,Personal,US,Tier-1,7,2100.0
+ACC-SIP-MUL-07,Siphon MicroMule 7,Personal,US,Tier-1,12,2100.0
+ACC-SLP-01,Sleeper Shell 1,Personal,GB,Tier-2,410,5200.0
+ACC-SLP-02,Sleeper Shell 2,Personal,GB,Tier-2,440,5200.0
+ACC-SLP-03,Sleeper Shell 3,Personal,GB,Tier-2,470,5200.0

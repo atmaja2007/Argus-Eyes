@@ -1,0 +1,2942 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARGUS EYES — The Underground</title>
+
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    /** @type {import('tailwindcss').Config} */
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'warning': '#F59E0B',
+            'success': '#22C55E',
+            'void': '#020308',
+            'bone': '#F2EFE9',
+            'cyan-safe': '#38BDF8',
+            'amber-suspicious': '#F59E0B',
+            'crimson-mule': '#F43F5E',
+            'gold-trace': '#FBBF24',
+            'soil': '#07090A',
+            'moss': '#1C2B22',
+            'mycelium': '#2EE6C8',
+            'amber-spore': '#F2A93B',
+            'ember': '#FF4B3E',
+            'cream': '#EDE6D3',
+          },
+          fontFamily: {
+            'serif-editorial': ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            'mono-code': ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/htm@3.1.1/dist/htm.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #07090A;
+      color: #EDE6D3;
+      overflow: hidden;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      user-select: none;
+    }
+    .font-serif-editorial { font-family: 'Cormorant Garamond', Georgia, serif; }
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+
+    /* Dewdrop Frosted Glass */
+    .dewdrop {
+      background: rgba(12, 18, 15, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(46, 230, 200, 0.22);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55), inset 0 0 18px rgba(46, 230, 200, 0.06);
+    }
+    .dewdrop-ember {
+      background: rgba(18, 11, 11, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 75, 62, 0.35);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55), inset 0 0 18px rgba(255, 75, 62, 0.08);
+    }
+    .dewdrop-amber {
+      background: rgba(18, 15, 10, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(242, 169, 59, 0.34);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55), inset 0 0 18px rgba(242, 169, 59, 0.07);
+    }
+
+    /* Film grain overlay */
+    .film-grain {
+      background-image: radial-gradient(rgba(237, 230, 211, 0.06) 1px, transparent 0);
+      background-size: 3px 3px;
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    /* Eyelid Blink Transition */
+    .eyelid-top, .eyelid-bottom {
+      position: fixed;
+      left: -5vw;
+      width: 110vw;
+      height: 55vh;
+      background: #07090A;
+      z-index: 90;
+      pointer-events: none;
+      transition: transform 200ms cubic-bezier(0.77, 0, 0.175, 1);
+    }
+    .eyelid-top {
+      top: 0;
+      border-bottom: 1px solid rgba(46, 230, 200, 0.25);
+      border-bottom-left-radius: 50% 20%;
+      border-bottom-right-radius: 50% 20%;
+      transform: translateY(-105%);
+    }
+    .eyelid-bottom {
+      bottom: 0;
+      border-top: 1px solid rgba(46, 230, 200, 0.25);
+      border-top-left-radius: 50% 20%;
+      border-top-right-radius: 50% 20%;
+      transform: translateY(105%);
+    }
+    .blink-closed .eyelid-top,
+    .blink-closed .eyelid-bottom {
+      transform: translateY(0%);
+    }
+
+    @keyframes rootGrow {
+      0% { stroke-dashoffset: 600; opacity: 0.2; }
+      100% { stroke-dashoffset: 0; opacity: 1; }
+    }
+    .root-grow-line {
+      stroke-dasharray: 600;
+      animation: rootGrow 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes missionBloom {
+      0% { box-shadow: 0 0 0 0 rgba(46, 230, 200, 0.7); }
+      100% { box-shadow: 0 0 0 26px rgba(46, 230, 200, 0); }
+    }
+    .mission-bloom {
+      animation: missionBloom 0.9s ease-out;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .float-slow {
+      animation: floatSlow 4.2s ease-in-out infinite;
+    }
+
+    /* Custom subtle scrollbar for dewdrop panels */
+    .scroll-clean::-webkit-scrollbar { width: 5px; height: 5px; }
+    .scroll-clean::-webkit-scrollbar-track { background: transparent; }
+    .scroll-clean::-webkit-scrollbar-thumb { background: rgba(46, 230, 200, 0.22); border-radius: 999px; }
+    .scroll-clean::-webkit-scrollbar-thumb:hover { background: rgba(46, 230, 200, 0.45); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .eyelid-top, .eyelid-bottom { transition: none; }
+      .root-grow-line { animation: none; stroke-dashoffset: 0; }
+      .float-slow { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-soil text-cream min-h-screen w-screen overflow-hidden">
+  <div id="root" class="min-h-screen w-screen relative overflow-hidden"></div>
+
+  <script>
+  (function () {
+    const { useState, useEffect, useRef, useMemo, useCallback } = React;
+    const html = htm.bind(React.createElement);
+    const REDUCED_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function fmtUsd(n) {
+      return "$" + Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
+    }
+
+    // =========================================================================
+    // 1. FALLBACK DATASET (Used only if backend API is unavailable)
+    // =========================================================================
+    function buildFallbackData() {
+      let seed = 42069;
+      const rand = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+      const entities = [
+        "Apex Freight", "Vanguard Logistics", "Kestrel Holdings", "Meridian Trade", "Solstice Corp",
+        "Obsidian Pay", "Halcyon Imports", "Northstar Clearing", "Boreal Ventures", "Cinder Tech"
+      ];
+      const accounts = [];
+      for (let i = 0; i < 300; i++) {
+        const id = "ACC-" + String(i + 1).padStart(4, "0");
+        let tier = "safe";
+        let riskScore = Math.round(6 + rand() * 30);
+        let communityId = (i % 5) + 1;
+        if (i < 36) {
+          tier = "mule";
+          riskScore = Math.round(84 + rand() * 15);
+          communityId = Math.floor(i / 9) + 1;
+        } else if (i < 116) {
+          tier = "suspicious";
+          riskScore = Math.round(48 + rand() * 34);
+        }
+        accounts.push({
+          id,
+          alias: i < 40 ? entities[i % entities.length] + " #" + ((i % 9) + 1) : "Root-" + String(1000 + i * 7).slice(0, 4),
+          tier,
+          riskScore,
+          finalRisk: riskScore / 100,
+          intrinsicRisk: Math.max(0.04, (riskScore - 10) / 100),
+          networkUplift: tier === "mule" ? 0.12 : 0.0,
+          communityId,
+          ringId: "C" + communityId,
+          predictedRole: tier === "mule" ? "Mule" : tier === "suspicious" ? "Elevated Network Node" : "Normal",
+          riskDrivers: tier === "mule" ? ["Rapid pass-through turnaround", "Shared infrastructure cluster"] : ["Baseline network activity"],
+          propagationSources: [],
+          totalFlow: Math.round(tier === "mule" ? 45000 + rand() * 140000 : tier === "suspicious" ? 12000 + rand() * 40000 : 800 + rand() * 9500),
+          totalIn: 25000,
+          totalOut: 24100,
+          passThroughRatio: tier === "mule" ? 0.94 : 0.35,
+          minDwellMins: tier === "mule" ? 18 : 900,
+          accountType: "Personal",
+          country: "US",
+          kycTier: tier === "mule" ? "Tier-1" : "Tier-2",
+          accountAgeDays: tier === "mule" ? 18 : 650,
+          sharedDevicePeers: tier === "mule" ? 3 : 0,
+        });
+      }
+      const transactions = [];
+      for (let i = 0; i < 410; i++) {
+        const sIdx = Math.floor(rand() * 300);
+        let tIdx = Math.floor(rand() * 300);
+        if (sIdx === tIdx) tIdx = (tIdx + 1) % 300;
+        const sTier = accounts[sIdx].tier;
+        if (sTier === "safe" && rand() < 0.72) tIdx = 116 + Math.floor(rand() * 184);
+        else if (sTier === "mule" && rand() < 0.65) tIdx = Math.floor(rand() * 36);
+        if (sIdx === tIdx) continue;
+        transactions.push({
+          id: "TX-" + String(i + 1).padStart(4, "0"),
+          source: accounts[sIdx].id,
+          target: accounts[tIdx].id,
+          amount: Math.round(500 + rand() * 42000),
+          isRapid: sTier === "mule" || rand() < 0.14
+        });
+      }
+      return {
+        dataset_name: "Offline Fallback Network",
+        kpis: {
+          total_accounts: 300, total_transactions: 410, suspicious_accounts: 36,
+          critical_accounts: 20, propagated_only_flags: 4, communities_total: 5,
+          suspicious_rings: 4, circular_loops_detected: 0, multihop_chains_detected: 0,
+          suspicious_volume_usd: 2100000, total_volume_usd: 5400000,
+        },
+        manual_seeds: {},
+        accounts,
+        transactions,
+        communities: [],
+        cycles: [],
+        multihop_chains: [],
+      };
+    }
+
+    // =========================================================================
+    // 2. D3-FORCE CONSTELLATION ISLANDS + COLLAPSIBLE CANOPY LAYOUT
+    // =========================================================================
+    function computeMyceliumLayout(data, viewMode = "focus", lens = "all", forceExpandCommId = null) {
+      const communities = data.communities || [];
+      const suspCommIds = new Set(
+        communities
+          .filter(c => c.community_risk_score >= 0.42 || c.suspicious_member_count >= 2)
+          .map(c => c.community_id)
+      );
+      const cycleNodes = new Set((data.cycles || []).flatMap(c => c.nodes || []));
+      const chainNodes = new Set((data.multihop_chains || []).flatMap(c => c.nodes || []));
+      const accMap = new Map(data.accounts.map(a => [a.id, a]));
+
+      // Determine active node set based on lens + viewMode
+      let visibleIds = new Set();
+      if (lens === "cycles") {
+        cycleNodes.forEach(id => visibleIds.add(id));
+      } else if (lens === "chains") {
+        chainNodes.forEach(id => visibleIds.add(id));
+      } else if (lens === "sleepers") {
+        data.accounts.forEach(a => {
+          if (a.networkUplift >= 0.04 || a.predictedRole === "Propagated Risk Associate") {
+            visibleIds.add(a.id);
+            (a.propagationSources || []).forEach(s => visibleIds.add(s.neighbor_id));
+          }
+        });
+      } else if (lens === "rings") {
+        data.accounts.forEach(a => {
+          if (suspCommIds.has(a.communityId) || a.tier !== "safe") visibleIds.add(a.id);
+        });
+      } else if (viewMode === "full") {
+        data.accounts.forEach(a => visibleIds.add(a.id));
+      } else {
+        // Focus mode: all flagged/elevated/cycle/chain/sleeper accounts + immediate 1-hop context
+        data.accounts.forEach(a => {
+          if (
+            a.tier !== "safe" ||
+            cycleNodes.has(a.id) ||
+            chainNodes.has(a.id) ||
+            a.networkUplift >= 0.04 ||
+            (forceExpandCommId !== null && a.communityId === forceExpandCommId)
+          ) {
+            visibleIds.add(a.id);
+          }
+        });
+        const contextAdd = [];
+        data.transactions.forEach(t => {
+          if (visibleIds.has(t.source) && !visibleIds.has(t.target)) contextAdd.push(t.target);
+          if (visibleIds.has(t.target) && !visibleIds.has(t.source)) contextAdd.push(t.source);
+        });
+        contextAdd.slice(0, 32).forEach(id => visibleIds.add(id));
+      }
+
+      if (visibleIds.size === 0) {
+        data.accounts.slice(0, 60).forEach(a => visibleIds.add(a.id));
+      }
+
+      // Build nodes + collapsed Canopy Cluster Orbs for hidden normal communities in focus mode
+      const rawNodes = data.accounts.filter(a => visibleIds.has(a.id));
+      const collapsedOrbs = [];
+      const orbByComm = new Map();
+
+      if (viewMode === "focus" && lens === "all") {
+        const groupedNormal = new Map();
+        data.accounts.forEach(a => {
+          if (!visibleIds.has(a.id) && !suspCommIds.has(a.communityId) && a.communityId !== forceExpandCommId) {
+            if (!groupedNormal.has(a.communityId)) groupedNormal.set(a.communityId, []);
+            groupedNormal.get(a.communityId).push(a);
+          }
+        });
+        groupedNormal.forEach((members, cid) => {
+          if (members.length < 3) return;
+          const orbId = `CANOPY-C${cid}`;
+          orbByComm.set(cid, orbId);
+          collapsedOrbs.push({
+            id: orbId,
+            alias: `Normal Canopy C${cid} (${members.length} accts)`,
+            tier: "canopy",
+            isCanopy: true,
+            memberCount: members.length,
+            riskScore: 8,
+            finalRisk: 0.08,
+            intrinsicRisk: 0.08,
+            networkUplift: 0,
+            communityId: cid,
+            predictedRole: "Collapsed Normal Cluster",
+            totalFlow: members.reduce((s, m) => s + (m.totalFlow || 0), 0),
+            riskDrivers: [`Click to expand ${members.length} normal accounts in Cluster C${cid}`],
+            propagationSources: [],
+          });
+        });
+      }
+
+      const allNodes = [...rawNodes, ...collapsedOrbs];
+      const commIds = [...new Set(allNodes.map(n => n.communityId))];
+      const suspCommsList = commIds.filter(cid => suspCommIds.has(cid));
+      const normCommsList = commIds.filter(cid => !suspCommIds.has(cid));
+
+      // Place suspicious communities as spacious inner Constellation Islands; normal islands in outer orbit
+      const anchors = new Map();
+      suspCommsList.forEach((cid, idx) => {
+        const a = (idx / Math.max(1, suspCommsList.length)) * Math.PI * 2 - Math.PI / 4;
+        const dist = suspCommsList.length === 1 ? 0 : 185;
+        anchors.set(cid, { x: Math.cos(a) * dist, y: Math.sin(a) * dist, isSusp: true });
+      });
+      normCommsList.forEach((cid, idx) => {
+        const a = (idx / Math.max(1, normCommsList.length)) * Math.PI * 2 + 0.35;
+        const dist = viewMode === "full" ? 410 : 335;
+        anchors.set(cid, { x: Math.cos(a) * dist, y: Math.sin(a) * dist, isSusp: false });
+      });
+
+      const nodes = allNodes.map((acc, idx) => {
+        const anc = anchors.get(acc.communityId) || { x: 0, y: 0 };
+        const angle = (idx * 2.39996) % (Math.PI * 2);
+        const spread = acc.isCanopy ? 0 : 36 + (idx % 5) * 14;
+        return {
+          ...acc,
+          anchorX: anc.x,
+          anchorY: anc.y,
+          x: anc.x + Math.cos(angle) * spread,
+          y: anc.y + Math.sin(angle) * spread,
+        };
+      });
+
+      const nodeMap = new Map(nodes.map(n => [n.id, n]));
+      const seenLinks = new Set();
+      const links = [];
+
+      data.transactions.forEach(t => {
+        let sId = nodeMap.has(t.source) ? t.source : orbByComm.get((accMap.get(t.source) || {}).communityId);
+        let tId = nodeMap.has(t.target) ? t.target : orbByComm.get((accMap.get(t.target) || {}).communityId);
+        if (!sId || !tId || sId === tId) return;
+        const key = `${sId}->${tId}`;
+        if (seenLinks.has(key)) return;
+        seenLinks.add(key);
+        const isOrbLink = sId.startsWith("CANOPY-") || tId.startsWith("CANOPY-");
+        links.push({
+          ...t,
+          source: sId,
+          target: tId,
+          isCycleEdge: cycleNodes.has(sId) && cycleNodes.has(tId),
+          isChainEdge: chainNodes.has(sId) && chainNodes.has(tId),
+          isOrbLink,
+        });
+      });
+
+      const collideDist = viewMode === "full" ? 18 : 29;
+      const sim = d3.forceSimulation(nodes)
+        .force("x", d3.forceX(d => d.anchorX).strength(0.30))
+        .force("y", d3.forceY(d => d.anchorY).strength(0.30))
+        .force("charge", d3.forceManyBody().strength(d => (d.isCanopy ? -180 : -65)))
+        .force("collide", d3.forceCollide(d => (d.isCanopy ? 34 : collideDist)))
+        .force("link", d3.forceLink(links).id(d => d.id).distance(d => (d.isOrbLink ? 120 : 62)).strength(0.16))
+        .stop();
+      for (let i = 0; i < 150; i++) sim.tick();
+
+      return { nodes, nodeMap, links, suspCommIds, cycleNodes, chainNodes };
+    }
+
+    // =========================================================================
+    // 3. DEPTH 1: "THE WATCHER" GSAP INTRO + SKY-EYE DUSK FOREST + WARP DIVE
+    // =========================================================================
+    function WatcherSurfaceCanvas({ diving, diveProgress, animStateRef, onHoverTree }) {
+      const canvasRef = useRef(null);
+      const mouseRef = useRef({ x: 0.5, y: 0.5 });
+      const diveRef = useRef({ diving, diveProgress });
+      diveRef.current = { diving, diveProgress };
+
+      useEffect(() => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+
+        let w = (canvas.width = window.innerWidth);
+        let h = (canvas.height = window.innerHeight);
+
+        const strandCount = 1200;
+        const strands = Array.from({ length: strandCount }, (_, i) => {
+          const a = (i / strandCount) * Math.PI * 2 + (Math.sin(i * 1.9) * 0.015);
+          const rIn = 0.24 + (i % 7) * 0.014;
+          const rOut = 0.88 + Math.sin(i * 3.7) * 0.1;
+          const alpha = 0.16 + ((i * 17) % 10) * 0.045;
+          return { a, rIn, rOut, alpha };
+        });
+
+        const fireflies = Array.from({ length: 56 }, () => ({
+          x: Math.random() * w,
+          y: h * 0.34 + Math.random() * h * 0.54,
+          r: 1.2 + Math.random() * 2.5,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.25 + Math.random() * 0.45,
+          amber: Math.random() < 0.30
+        }));
+
+        // Rising bioluminescent mist spores from the soil horizon
+        const mistSpores = Array.from({ length: 34 }, () => ({
+          x: Math.random() * w,
+          y: h * 0.72 + Math.random() * h * 0.28,
+          vy: 10 + Math.random() * 18,
+          r: 0.9 + Math.random() * 1.8,
+          phase: Math.random() * Math.PI * 2
+        }));
+
+        const diveStreaks = Array.from({ length: 130 }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          len: 28 + Math.random() * 95,
+          speed: 18 + Math.random() * 28,
+          col: Math.random() < 0.26 ? "#FF4B3E" : Math.random() < 0.52 ? "#F2A93B" : "#2EE6C8"
+        }));
+
+        const treePositions = Array.from({ length: 11 }, (_, i) => ({
+          normX: 0.06 + (i / 10) * 0.88,
+          hRatio: 0.34 + (i % 3) * 0.085,
+          trunkW: 17 + (i % 3) * 6,
+          layer: i % 2
+        }));
+
+        let hoveredTreeNormX = null;
+
+        function onMove(e) {
+          mouseRef.current.x = e.clientX / w;
+          mouseRef.current.y = e.clientY / h;
+          let foundTree = null;
+          if (e.clientY > h * 0.42) {
+            for (let i = 0; i < treePositions.length; i++) {
+              const tx = treePositions[i].normX * w;
+              if (Math.abs(e.clientX - tx) < 38) {
+                foundTree = treePositions[i].normX;
+                break;
+              }
+            }
+          }
+          if (foundTree !== hoveredTreeNormX) {
+            hoveredTreeNormX = foundTree;
+            if (onHoverTree) onHoverTree(foundTree);
+          }
+        }
+        function onResize() {
+          w = canvas.width = window.innerWidth;
+          h = canvas.height = window.innerHeight;
+        }
+        window.addEventListener("pointermove", onMove);
+        window.addEventListener("resize", onResize);
+
+        let raf = 0;
+        const start = performance.now();
+
+        function drawTreeSilhouette(baseX, baseY, treeH, trunkW, sway, color) {
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.moveTo(baseX - trunkW * 0.6, baseY);
+          ctx.quadraticCurveTo(baseX - trunkW * 0.25, baseY - treeH * 0.5, baseX + sway, baseY - treeH);
+          ctx.quadraticCurveTo(baseX + trunkW * 0.25, baseY - treeH * 0.5, baseX + trunkW * 0.6, baseY);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.ellipse(baseX + sway, baseY - treeH * 0.84, trunkW * 3.0, treeH * 0.27, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        function render(now) {
+          raf = requestAnimationFrame(render);
+          const t = (now - start) * 0.001;
+          const mx = (mouseRef.current.x - 0.5) * 2;
+          const my = (mouseRef.current.y - 0.5) * 2;
+          const { diving: isDiving, diveProgress: dp } = diveRef.current;
+          const anim = animStateRef.current;
+
+          if (isDiving) {
+            ctx.fillStyle = "rgba(7, 9, 10, 0.35)";
+            ctx.fillRect(0, 0, w, h);
+
+            // Converging subterranean root tunnel rings
+            const cx = w * 0.5;
+            const cy = h * 0.5;
+            for (let ring = 0; ring < 5; ring++) {
+              const rProg = (dp * 1.4 + ring * 0.2) % 1;
+              const rad = (1 - rProg) * Math.max(w, h) * 0.65;
+              ctx.beginPath();
+              ctx.arc(cx, cy, Math.max(8, rad), 0, Math.PI * 2);
+              ctx.strokeStyle = ring % 2 === 0
+                ? `rgba(46, 230, 200, ${(1 - rProg) * 0.38})`
+                : `rgba(255, 75, 62, ${(1 - rProg) * 0.28})`;
+              ctx.lineWidth = 1.4;
+              ctx.stroke();
+            }
+
+            diveStreaks.forEach(s => {
+              s.y -= s.speed * (0.85 + dp * 1.4);
+              if (s.y < -s.len) { s.y = h + s.len; s.x = Math.random() * w; }
+              ctx.strokeStyle = s.col;
+              ctx.globalAlpha = 0.65;
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.moveTo(s.x, s.y);
+              ctx.lineTo(s.x, s.y + s.len);
+              ctx.stroke();
+            });
+            ctx.globalAlpha = 1;
+            return;
+          }
+
+          const fa = anim.forestAlpha;
+          const grad = ctx.createLinearGradient(0, 0, 0, h);
+          grad.addColorStop(0, "#07090A");
+          grad.addColorStop(0.55, fa > 0.05 ? "#101E18" : "#07090A");
+          grad.addColorStop(1, "#07090A");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+
+          // Faint observatory grid & crosshair ticks
+          const gridAlpha = Math.max(0, 0.12 * (1 - fa));
+          if (gridAlpha > 0.005) {
+            ctx.strokeStyle = `rgba(46, 230, 200, ${gridAlpha})`;
+            ctx.lineWidth = 1;
+            const step = 64;
+            for (let gx = (w % step) / 2; gx < w; gx += step) {
+              ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+            }
+            for (let gy = (h % step) / 2; gy < h; gy += step) {
+              ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+            }
+          }
+
+          // Dusk Forest Layers
+          if (fa > 0.01) {
+            ctx.save();
+            ctx.globalAlpha = fa;
+            const slideY = (1 - fa) * 90;
+
+            const eyeX = w * anim.eyeX;
+            const eyeY = h * anim.eyeY;
+            const targetSweepX = hoveredTreeNormX !== null
+              ? hoveredTreeNormX * w
+              : w * (0.5 + Math.sin(t * 0.35) * 0.34);
+            const beamGrad = ctx.createLinearGradient(eyeX, eyeY, targetSweepX, h * 0.9);
+            beamGrad.addColorStop(0, "rgba(46, 230, 200, 0.18)");
+            beamGrad.addColorStop(0.7, "rgba(46, 230, 200, 0.05)");
+            beamGrad.addColorStop(1, "rgba(7, 9, 10, 0)");
+            ctx.fillStyle = beamGrad;
+            ctx.beginPath();
+            ctx.moveTo(eyeX - 10, eyeY);
+            ctx.lineTo(eyeX + 10, eyeY);
+            ctx.lineTo(targetSweepX + 150, h * 0.92);
+            ctx.lineTo(targetSweepX - 150, h * 0.92);
+            ctx.closePath();
+            ctx.fill();
+
+            treePositions.forEach((tp, idx) => {
+              const par = tp.layer === 0 ? -12 : -26;
+              const tx = tp.normX * w + mx * par;
+              const sway = REDUCED_MOTION ? 0 : Math.sin(t * 0.75 + idx) * (tp.layer === 0 ? 5 : 8);
+              const col = tp.layer === 0 ? "#0C1612" : "#080E0B";
+              drawTreeSilhouette(tx, h * 0.94 + slideY, h * tp.hRatio, tp.trunkW, sway, col);
+            });
+
+            // Glowing subterranean roots peeking faintly along soil line
+            ctx.strokeStyle = "rgba(46, 230, 200, 0.18)";
+            ctx.lineWidth = 1.1;
+            for (let r = 0; r < 6; r++) {
+              const rx = (0.14 + r * 0.14) * w;
+              ctx.beginPath();
+              ctx.moveTo(rx, h * 0.88 + slideY);
+              ctx.quadraticCurveTo(rx + Math.sin(t + r) * 18, h * 0.94 + slideY, rx + (r % 2 === 0 ? 28 : -28), h + slideY);
+              ctx.stroke();
+            }
+
+            ctx.fillStyle = "#07090A";
+            ctx.fillRect(0, h * 0.88 + slideY, w, h * 0.14);
+
+            // Rising spores
+            mistSpores.forEach(sp => {
+              sp.y -= sp.vy * 0.016;
+              if (sp.y < h * 0.45) { sp.y = h * 0.96; sp.x = Math.random() * w; }
+              const sx = sp.x + Math.sin(t + sp.phase) * 12;
+              ctx.beginPath();
+              ctx.arc(sx, sp.y + slideY, sp.r, 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(46, 230, 200, ${0.22 * fa})`;
+              ctx.fill();
+            });
+
+            // Fireflies
+            fireflies.forEach(f => {
+              const fx = (f.x + Math.sin(t * f.speed + f.phase) * 28 + w) % w;
+              const fy = f.y + Math.cos(t * f.speed * 0.8 + f.phase) * 18 + slideY;
+              const alpha = (0.35 + 0.65 * Math.abs(Math.sin(t * 1.4 + f.phase))) * fa;
+              ctx.beginPath();
+              ctx.arc(fx, fy, f.r, 0, Math.PI * 2);
+              ctx.fillStyle = f.amber ? `rgba(242, 169, 59, ${alpha})` : `rgba(46, 230, 200, ${alpha})`;
+              ctx.shadowColor = f.amber ? "#F2A93B" : "#2EE6C8";
+              ctx.shadowBlur = 11;
+              ctx.fill();
+              ctx.shadowBlur = 0;
+            });
+            ctx.restore();
+          }
+
+          // THE WATCHER EYE
+          if (anim.eyeAlpha > 0.01) {
+            const ex = w * anim.eyeX;
+            const ey = h * anim.eyeY;
+            const radius = Math.min(w, h) * 0.24 * anim.eyeScale;
+
+            let skyBlink = 1.0;
+            if (fa > 0.9 && !REDUCED_MOTION) {
+              const cyc = t % 7.2;
+              if (cyc > 6.75) {
+                skyBlink = Math.max(0.06, Math.abs(Math.sin(((cyc - 6.75) / 0.45) * Math.PI)));
+              }
+            }
+            const openness = Math.max(0.04, anim.eyeOpen * skyBlink);
+
+            ctx.save();
+            ctx.globalAlpha = anim.eyeAlpha;
+
+            const halo = ctx.createRadialGradient(ex, ey, radius * 0.2, ex, ey, radius * 1.72);
+            halo.addColorStop(0, "rgba(46, 230, 200, 0.16)");
+            halo.addColorStop(0.65, "rgba(46, 230, 200, 0.04)");
+            halo.addColorStop(1, "rgba(7, 9, 10, 0)");
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(ex, ey, radius * 1.72, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.save();
+            ctx.beginPath();
+            const lidW = radius * 1.35;
+            const lidH = radius * 0.95 * openness;
+            ctx.moveTo(ex - lidW, ey);
+            ctx.quadraticCurveTo(ex, ey - lidH, ex + lidW, ey);
+            ctx.quadraticCurveTo(ex, ey + lidH, ex - lidW, ey);
+            ctx.closePath();
+            ctx.clip();
+
+            const tighten = anim.strandTighten;
+            const rot = t * 0.08;
+            for (let i = 0; i < strandCount; i++) {
+              const s = strands[i];
+              const a = s.a + rot;
+              const r1 = radius * (s.rIn - tighten * 0.08);
+              const r2 = radius * (s.rOut - tighten * 0.14);
+              ctx.strokeStyle = `rgba(46, 230, 200, ${s.alpha})`;
+              ctx.lineWidth = 0.75;
+              ctx.beginPath();
+              ctx.moveTo(ex + Math.cos(a) * r1, ey + Math.sin(a) * r1);
+              ctx.lineTo(ex + Math.cos(a + 0.03) * r2, ey + Math.sin(a + 0.03) * r2);
+              ctx.stroke();
+            }
+
+            const orbitR = radius * 0.74;
+            ctx.strokeStyle = "rgba(242, 169, 59, 0.55)";
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.arc(ex, ey, orbitR, 0, Math.PI * 2);
+            ctx.stroke();
+
+            for (let k = 0; k < 4; k++) {
+              const oa = t * 0.45 + (k * Math.PI) / 2;
+              const ox = ex + Math.cos(oa) * orbitR;
+              const oy = ey + Math.sin(oa) * orbitR;
+              ctx.beginPath();
+              ctx.arc(ox, oy, Math.max(2, radius * 0.028), 0, Math.PI * 2);
+              ctx.fillStyle = "#F2A93B";
+              ctx.fill();
+            }
+
+            const targetLookX = hoveredTreeNormX !== null ? (hoveredTreeNormX - 0.5) * 2 : mx;
+            const px = ex + targetLookX * radius * 0.14;
+            const py = ey + (hoveredTreeNormX !== null ? 0.55 : my) * radius * 0.1;
+            const pupilR = radius * (0.24 + anim.pupilDilate * 0.12);
+
+            ctx.beginPath();
+            ctx.arc(px, py, pupilR, 0, Math.PI * 2);
+            ctx.fillStyle = "#07090A";
+            ctx.fill();
+            ctx.strokeStyle = "rgba(46, 230, 200, 0.7)";
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+
+            ctx.strokeStyle = "rgba(237, 230, 211, 0.45)";
+            ctx.lineWidth = 0.8;
+            ctx.beginPath();
+            ctx.moveTo(px - pupilR * 0.5, py); ctx.lineTo(px + pupilR * 0.5, py);
+            ctx.moveTo(px, py - pupilR * 0.5); ctx.lineTo(px, py + pupilR * 0.5);
+            ctx.stroke();
+
+            ctx.restore();
+
+            ctx.strokeStyle = "rgba(46, 230, 200, 0.42)";
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(ex - lidW, ey);
+            ctx.quadraticCurveTo(ex, ey - lidH, ex + lidW, ey);
+            ctx.quadraticCurveTo(ex, ey + lidH, ex - lidW, ey);
+            ctx.stroke();
+
+            ctx.restore();
+          }
+        }
+
+        raf = requestAnimationFrame(render);
+        return () => {
+          cancelAnimationFrame(raf);
+          window.removeEventListener("pointermove", onMove);
+          window.removeEventListener("resize", onResize);
+        };
+      }, []);
+
+      return html`<canvas ref=${canvasRef} className="fixed inset-0 z-0 bg-soil" />`;
+    }
+
+    // =========================================================================
+    // 4. DEPTH 2: LIVING MYCELIUM — CONSTELLATION ISLANDS, SEMANTIC ZOOM & COMETS
+    // =========================================================================
+    function createPersonSprite(color, glowColor, alpha) {
+      // 96x96 supersampled sprite so icons stay crisp even at 4x-6x zoom
+      const c = document.createElement("canvas");
+      c.width = 96;
+      c.height = 96;
+      const g = c.getContext("2d");
+      g.translate(48, 48);
+      g.scale(2, 2);
+      g.shadowColor = glowColor;
+      g.shadowBlur = 10;
+      g.fillStyle = color;
+      g.globalAlpha = alpha;
+
+      g.beginPath();
+      g.arc(0, -6.5, 4.2, 0, Math.PI * 2);
+      g.fill();
+
+      g.beginPath();
+      g.moveTo(-9.5, 11);
+      g.quadraticCurveTo(-9.5, 0.5, 0, 0.5);
+      g.quadraticCurveTo(9.5, 0.5, 9.5, 11);
+      g.closePath();
+      g.fill();
+      return c;
+    }
+
+    function LivingMyceliumCanvas({
+      layout,
+      communities,
+      onHoverAccount,
+      onSelectAccount,
+      onExpandCanopy,
+      collectedMules,
+      selectedAccountId,
+      focusCommunityId,
+      zoomApiRef,
+      onZoomChange,
+      hasDossierOpen,
+      isRootsView,
+    }) {
+      const canvasRef = useRef(null);
+      const mouseRef = useRef({ x: -9999, y: -9999 });
+      const cameraRef = useRef({ x: 0, y: 0, zoom: 1.0, dragging: false, lx: 0, ly: 0, moved: false });
+      const collectedRef = useRef(collectedMules);
+      collectedRef.current = collectedMules;
+      const selectedRef = useRef(selectedAccountId);
+      selectedRef.current = selectedAccountId;
+      const focusCommRef = useRef(focusCommunityId);
+      focusCommRef.current = focusCommunityId;
+      const dossierRef = useRef(hasDossierOpen);
+      dossierRef.current = hasDossierOpen;
+      const rootsViewRef = useRef(isRootsView);
+      rootsViewRef.current = isRootsView;
+      const communitiesRef = useRef(communities || []);
+      communitiesRef.current = communities || [];
+      const fitRef = useRef(null);
+      const bloomMapRef = useRef(new Map());
+
+      useEffect(() => {
+        const canvas = canvasRef.current;
+        if (!canvas || !layout) return;
+        const ctx = canvas.getContext("2d");
+
+        let w = (canvas.width = window.innerWidth);
+        let h = (canvas.height = window.innerHeight);
+
+        const nodes = layout.nodes;
+        const links = layout.links;
+
+        const sprites = {
+          safe: createPersonSprite("#2EE6C8", "#2EE6C8", 0.72),
+          suspicious: createPersonSprite("#F2A93B", "#F2A93B", 0.92),
+          mule: createPersonSprite("#FF4B3E", "#FF4B3E", 0.98),
+          collected: createPersonSprite("#EDE6D3", "#2EE6C8", 1.0),
+        };
+
+        const degreeMap = new Map();
+        const adjNodesMap = new Map();
+        links.forEach(l => {
+          degreeMap.set(l.source.id, (degreeMap.get(l.source.id) || 0) + 1);
+          degreeMap.set(l.target.id, (degreeMap.get(l.target.id) || 0) + 1);
+          if (!adjNodesMap.has(l.source.id)) adjNodesMap.set(l.source.id, new Set());
+          if (!adjNodesMap.has(l.target.id)) adjNodesMap.set(l.target.id, new Set());
+          adjNodesMap.get(l.source.id).add(l.target.id);
+          adjNodesMap.get(l.target.id).add(l.source.id);
+        });
+
+        const pulses = links.slice(0, 220).map(l => ({
+          link: l,
+          phase: Math.random(),
+          speed: l.isRapid || l.isCycleEdge || l.isChainEdge ? 0.56 + Math.random() * 0.34 : 0.16 + Math.random() * 0.16,
+        }));
+
+        const ambientSpores = Array.from({ length: 48 }, () => ({
+          x: (Math.random() - 0.5) * 1100,
+          y: (Math.random() - 0.5) * 1100,
+          r: 0.9 + Math.random() * 1.7,
+          phase: Math.random() * Math.PI * 2,
+          amber: Math.random() < 0.25,
+        }));
+
+        const commMetaMap = new Map((communitiesRef.current || []).map(c => [c.community_id, c]));
+
+        const hoverScale = new Float32Array(nodes.length).fill(1.0);
+        let hoveredNode = null;
+        let lastHoveredId = null;
+        let lastHoverX = -9999;
+        let lastHoverY = -9999;
+
+        function getOrigin() {
+          // Keep network centered in the open canvas stage (left of dossier OR right of Roots list)
+          const shiftX = rootsViewRef.current ? 175 : (dossierRef.current ? -115 : 0);
+          const reservedW = rootsViewRef.current ? 520 : (dossierRef.current ? 380 : 180);
+          return {
+            ox: w * 0.5 + shiftX,
+            oy: h * 0.5,
+            baseScale: Math.max(0.35, Math.min(w - reservedW, h - 160) / 760),
+          };
+        }
+
+        function animateCamera(targetX, targetY, targetZoom) {
+          const cam = cameraRef.current;
+          const clampedZ = Math.max(0.35, Math.min(6.5, targetZoom));
+          if (typeof gsap !== "undefined" && !REDUCED_MOTION) {
+            gsap.to(cam, {
+              duration: 0.55,
+              x: targetX,
+              y: targetY,
+              zoom: clampedZ,
+              ease: "power3.out",
+              onUpdate: () => onZoomChange && onZoomChange(Math.round(cam.zoom * 100)),
+            });
+          } else {
+            cam.x = targetX;
+            cam.y = targetY;
+            cam.zoom = clampedZ;
+            if (onZoomChange) onZoomChange(Math.round(cam.zoom * 100));
+          }
+        }
+
+        function fitLayout(targetNodes = nodes) {
+          if (!targetNodes.length) {
+            animateCamera(0, 0, 1.0);
+            return;
+          }
+          let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+          targetNodes.forEach(n => {
+            if (n.x < minX) minX = n.x;
+            if (n.x > maxX) maxX = n.x;
+            if (n.y < minY) minY = n.y;
+            if (n.y > maxY) maxY = n.y;
+          });
+          const { baseScale } = getOrigin();
+          const spanW = Math.max(120, (maxX - minX + 120) * baseScale);
+          const spanH = Math.max(120, (maxY - minY + 120) * baseScale);
+          const availW = w - (rootsViewRef.current ? 580 : (dossierRef.current ? 460 : 240));
+          const availH = h - 220;
+          const z = Math.min(2.8, Math.max(0.55, Math.min(availW / spanW, availH / spanH)));
+          const midX = (minX + maxX) * 0.5;
+          const midY = (minY + maxY) * 0.5;
+          animateCamera(-midX * baseScale * z, -midY * baseScale * z, z);
+        }
+        fitRef.current = fitLayout;
+
+        if (zoomApiRef) {
+          zoomApiRef.current = {
+            zoomIn: () => {
+              const cam = cameraRef.current;
+              const nz = Math.min(6.5, cam.zoom * 1.45);
+              const ratio = nz / cam.zoom;
+              animateCamera(cam.x * ratio, cam.y * ratio, nz);
+            },
+            zoomOut: () => {
+              const cam = cameraRef.current;
+              const nz = Math.max(0.35, cam.zoom / 1.45);
+              const ratio = nz / cam.zoom;
+              animateCamera(cam.x * ratio, cam.y * ratio, nz);
+            },
+            fitAll: () => {
+              const cid = focusCommRef.current;
+              const subset = cid ? nodes.filter(n => !n.isCanopy && n.communityId === cid) : nodes;
+              fitLayout(subset.length ? subset : nodes);
+            },
+            focusNode: (nodeObj) => {
+              if (!nodeObj) return;
+              const { baseScale } = getOrigin();
+              const z = Math.max(2.3, cameraRef.current.zoom);
+              animateCamera(-nodeObj.x * baseScale * z, -nodeObj.y * baseScale * z, z);
+            },
+          };
+        }
+
+        // Auto-fit nicely whenever layout changes
+        const initCid = focusCommRef.current;
+        const initSubset = initCid ? nodes.filter(n => !n.isCanopy && n.communityId === initCid) : nodes;
+        fitLayout(initSubset.length ? initSubset : nodes);
+
+        function onDown(e) {
+          cameraRef.current.dragging = true;
+          cameraRef.current.lx = e.clientX;
+          cameraRef.current.ly = e.clientY;
+          cameraRef.current.moved = false;
+        }
+        function onMove(e) {
+          mouseRef.current.x = e.clientX;
+          mouseRef.current.y = e.clientY;
+          if (cameraRef.current.dragging) {
+            const dx = e.clientX - cameraRef.current.lx;
+            const dy = e.clientY - cameraRef.current.ly;
+            if (Math.hypot(dx, dy) > 3) cameraRef.current.moved = true;
+            cameraRef.current.x += dx;
+            cameraRef.current.y += dy;
+            cameraRef.current.lx = e.clientX;
+            cameraRef.current.ly = e.clientY;
+          }
+        }
+        function onUp() {
+          if (cameraRef.current.dragging && !cameraRef.current.moved && hoveredNode) {
+            if (hoveredNode.isCanopy) {
+              if (onExpandCanopy) onExpandCanopy(hoveredNode.communityId);
+            } else {
+              if (hoveredNode.tier === "mule") {
+                bloomMapRef.current.set(hoveredNode.id, performance.now());
+              }
+              onSelectAccount(hoveredNode);
+            }
+          }
+          cameraRef.current.dragging = false;
+        }
+        function onDblClick() {
+          if (hoveredNode && zoomApiRef.current) {
+            zoomApiRef.current.focusNode(hoveredNode);
+          }
+        }
+        function onWheel(e) {
+          e.preventDefault();
+          const cam = cameraRef.current;
+          const { ox, oy, baseScale } = getOrigin();
+          const mx = e.clientX;
+          const my = e.clientY;
+          const oldZoom = cam.zoom;
+          const factor = e.deltaY < 0 ? 1.16 : 0.86;
+          const newZoom = Math.max(0.35, Math.min(6.5, oldZoom * factor));
+
+          // Cursor-anchored world point stays pinned under the mouse cursor
+          const worldX = (mx - ox - cam.x) / (baseScale * oldZoom);
+          const worldY = (my - oy - cam.y) / (baseScale * oldZoom);
+          cam.zoom = newZoom;
+          cam.x = mx - ox - worldX * baseScale * newZoom;
+          cam.y = my - oy - worldY * baseScale * newZoom;
+          if (onZoomChange) onZoomChange(Math.round(newZoom * 100));
+        }
+        function onResize() {
+          w = canvas.width = window.innerWidth;
+          h = canvas.height = window.innerHeight;
+        }
+
+        canvas.addEventListener("pointerdown", onDown);
+        canvas.addEventListener("dblclick", onDblClick);
+        window.addEventListener("pointermove", onMove);
+        window.addEventListener("pointerup", onUp);
+        canvas.addEventListener("wheel", onWheel, { passive: false });
+        window.addEventListener("resize", onResize);
+
+        let raf = 0;
+        const start = performance.now();
+
+        function render(now) {
+          raf = requestAnimationFrame(render);
+          const t = (now - start) * 0.001;
+          const cam = cameraRef.current;
+          const { ox, oy, baseScale } = getOrigin();
+          const cx = ox + cam.x;
+          const cy = oy + cam.y;
+          const posScale = baseScale * cam.zoom;
+          // Semantic icon scaling: spacing expands linearly with zoom, icons grow sublinearly so zooming in opens clear breathing room!
+          const iconScale = Math.pow(cam.zoom, 0.52);
+          const mx = mouseRef.current.x;
+          const my = mouseRef.current.y;
+          const focusCid = focusCommRef.current;
+
+          ctx.fillStyle = "#07090A";
+          ctx.fillRect(0, 0, w, h);
+
+          const bgGlow = ctx.createRadialGradient(cx, cy, 10, cx, cy, 520 * posScale);
+          bgGlow.addColorStop(0, "rgba(28, 43, 34, 0.34)");
+          bgGlow.addColorStop(0.6, "rgba(12, 18, 15, 0.14)");
+          bgGlow.addColorStop(1, "rgba(7, 9, 10, 0)");
+          ctx.fillStyle = bgGlow;
+          ctx.fillRect(0, 0, w, h);
+
+          // Ambient drifting subterranean spores
+          if (!REDUCED_MOTION) {
+            for (let i = 0; i < ambientSpores.length; i++) {
+              const sp = ambientSpores[i];
+              const sx = cx + (sp.x + Math.sin(t * 0.35 + sp.phase) * 24) * posScale;
+              const sy = cy + (sp.y + Math.cos(t * 0.28 + sp.phase) * 24) * posScale;
+              const a = 0.16 + 0.22 * Math.abs(Math.sin(t * 1.1 + sp.phase));
+              ctx.beginPath();
+              ctx.arc(sx, sy, sp.r, 0, Math.PI * 2);
+              ctx.fillStyle = sp.amber ? `rgba(242, 169, 59, ${a})` : `rgba(46, 230, 200, ${a})`;
+              ctx.fill();
+            }
+          }
+
+          // 0. Soft Botanical Membranes around Suspicious Rings
+          const commGroups = new Map();
+          for (let i = 0; i < nodes.length; i++) {
+            const n = nodes[i];
+            if (n.isCanopy || !layout.suspCommIds.has(n.communityId)) continue;
+            if (!commGroups.has(n.communityId)) commGroups.set(n.communityId, []);
+            commGroups.get(n.communityId).push(n);
+          }
+          commGroups.forEach((grp, cid) => {
+            if (grp.length < 2) return;
+            let gx = 0, gy = 0;
+            grp.forEach(n => { gx += cx + n.x * posScale; gy += cy + n.y * posScale; });
+            gx /= grp.length;
+            gy /= grp.length;
+            let maxR = 46 * iconScale;
+            grp.forEach(n => {
+              const d = Math.hypot(cx + n.x * posScale - gx, cy + n.y * posScale - gy) + 28 * iconScale;
+              if (d > maxR) maxR = d;
+            });
+            const breathe = REDUCED_MOTION ? 0 : Math.sin(t * 1.1 + cid) * 3;
+            const meta = commMetaMap.get(cid);
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(gx, gy, maxR + breathe, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(255, 75, 62, 0.035)";
+            ctx.fill();
+            ctx.strokeStyle = "rgba(255, 75, 62, 0.24)";
+            ctx.lineWidth = 1.2;
+            ctx.setLineDash([6, 6]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            if (meta) {
+              ctx.font = "600 10px 'JetBrains Mono', monospace";
+              ctx.textAlign = "center";
+              ctx.fillStyle = "rgba(242, 169, 59, 0.85)";
+              ctx.fillText(`C${cid} · ${meta.suspected_typology.toUpperCase()} (${grp.length})`, gx, gy - maxR - 8);
+            }
+            ctx.restore();
+          });
+
+          const hoveredId = hoveredNode ? hoveredNode.id : null;
+          const hoveredNbrs = hoveredId ? (adjNodesMap.get(hoveredId) || new Set()) : null;
+
+          // 1. Living Mycelium Curved Tendrils + Root Echo Hover Spotlight
+          const edgeMidLabels = [];
+          for (let i = 0; i < links.length; i++) {
+            const l = links[i];
+            const sx = cx + l.source.x * posScale;
+            const sy = cy + l.source.y * posScale;
+            const tx = cx + l.target.x * posScale;
+            const ty = cy + l.target.y * posScale;
+
+            // Curve slightly perpendicular to edge so bidirectional flows stay separated
+            const dx0 = tx - sx;
+            const dy0 = ty - sy;
+            const len0 = Math.hypot(dx0, dy0) || 1;
+            const perpX = (-dy0 / len0) * Math.min(26, len0 * 0.14);
+            const perpY = (dx0 / len0) * Math.min(26, len0 * 0.14);
+            let midX = (sx + tx) * 0.5 + perpX + (REDUCED_MOTION ? 0 : Math.sin(t * 0.75 + i) * 4);
+            let midY = (sy + ty) * 0.5 + perpY + (REDUCED_MOTION ? 0 : Math.cos(t * 0.68 + i) * 4);
+
+            const dx = mx - midX;
+            const dy = my - midY;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 140) {
+              const pull = (1 - dist / 140) * 14;
+              midX += (dx / (dist + 1)) * pull;
+              midY += (dy / (dist + 1)) * pull;
+            }
+
+            const isCommDim = focusCid && (l.source.communityId !== focusCid && l.target.communityId !== focusCid);
+            const isConnectedHover = hoveredId && (l.source.id === hoveredId || l.target.id === hoveredId);
+            const isEchoDim = hoveredId && !isConnectedHover;
+
+            ctx.lineWidth = isConnectedHover ? 2.2 : l.isCycleEdge || l.isChainEdge ? 1.5 : 1.0;
+            if (isCommDim || isEchoDim) {
+              ctx.strokeStyle = "rgba(46, 230, 200, 0.06)";
+            } else if (isConnectedHover) {
+              ctx.strokeStyle = l.source.id === hoveredId ? "rgba(255, 75, 62, 0.90)" : "rgba(46, 230, 200, 0.90)";
+            } else if (l.isCycleEdge) {
+              ctx.strokeStyle = "rgba(255, 75, 62, 0.42)";
+            } else if (l.isChainEdge) {
+              ctx.strokeStyle = "rgba(242, 169, 59, 0.36)";
+            } else if (l.isRapid) {
+              ctx.strokeStyle = "rgba(255, 75, 62, 0.25)";
+            } else {
+              ctx.strokeStyle = "rgba(46, 230, 200, 0.14)";
+            }
+
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.quadraticCurveTo(midX, midY, tx, ty);
+            ctx.stroke();
+
+            // Directional arrowhead on zoomed-in / highlighted / rapid edges
+            if (!isCommDim && !isEchoDim && (isConnectedHover || cam.zoom > 1.35 || l.isCycleEdge || l.isChainEdge)) {
+              const ang = Math.atan2(ty - midY, tx - midX);
+              const tipX = tx - Math.cos(ang) * (14 * iconScale);
+              const tipY = ty - Math.sin(ang) * (14 * iconScale);
+              const aLen = isConnectedHover ? 7 : 5;
+              ctx.beginPath();
+              ctx.moveTo(tipX, tipY);
+              ctx.lineTo(tipX - aLen * Math.cos(ang - 0.42), tipY - aLen * Math.sin(ang - 0.42));
+              ctx.lineTo(tipX - aLen * Math.cos(ang + 0.42), tipY - aLen * Math.sin(ang + 0.42));
+              ctx.closePath();
+              ctx.fillStyle = isConnectedHover ? "#EDE6D3" : "rgba(242, 169, 59, 0.72)";
+              ctx.fill();
+            }
+
+            if (isConnectedHover) {
+              edgeMidLabels.push({
+                x: 0.25 * sx + 0.5 * midX + 0.25 * tx,
+                y: 0.25 * sy + 0.5 * midY + 0.25 * ty,
+                text: fmtUsd(l.amount),
+                outbound: l.source.id === hoveredId,
+              });
+            }
+          }
+
+          // 2. Comet-Tail Bioluminescent Spores along Mycelium
+          if (!REDUCED_MOTION) {
+            for (let i = 0; i < pulses.length; i++) {
+              const p = pulses[i];
+              p.phase = (p.phase + 0.014 * p.speed) % 1;
+              if (focusCid && p.link.source.communityId !== focusCid && p.link.target.communityId !== focusCid) continue;
+              if (hoveredId && p.link.source.id !== hoveredId && p.link.target.id !== hoveredId) continue;
+              const sx = cx + p.link.source.x * posScale;
+              const sy = cy + p.link.source.y * posScale;
+              const tx = cx + p.link.target.x * posScale;
+              const ty = cy + p.link.target.y * posScale;
+              const dx0 = tx - sx;
+              const dy0 = ty - sy;
+              const len0 = Math.hypot(dx0, dy0) || 1;
+              const midX = (sx + tx) * 0.5 + (-dy0 / len0) * Math.min(26, len0 * 0.14);
+              const midY = (sy + ty) * 0.5 + (dx0 / len0) * Math.min(26, len0 * 0.14);
+
+              const col = p.link.isCycleEdge || p.link.isRapid ? "#FF4B3E" : p.link.isChainEdge ? "#F2A93B" : "#2EE6C8";
+              // Draw 3-bead comet tail
+              for (let tail = 0; tail < 3; tail++) {
+                const u = Math.max(0, p.phase - tail * 0.032);
+                const px = (1 - u) * (1 - u) * sx + 2 * (1 - u) * u * midX + u * u * tx;
+                const py = (1 - u) * (1 - u) * sy + 2 * (1 - u) * u * midY + u * u * ty;
+                ctx.beginPath();
+                ctx.arc(px, py, (p.link.isRapid ? 2.8 : 2.0) * (1 - tail * 0.25), 0, Math.PI * 2);
+                ctx.fillStyle = col;
+                ctx.globalAlpha = 1 - tail * 0.34;
+                ctx.fill();
+              }
+              ctx.globalAlpha = 1.0;
+            }
+          }
+
+          // 3. Nodes (Person Silhouettes + Role Halos + Canopy Orbs)
+          let closest = null;
+          let closestD = 26 * iconScale;
+
+          for (let i = 0; i < nodes.length; i++) {
+            const n = nodes[i];
+            let nx = cx + n.x * posScale;
+            let ny = cy + n.y * posScale;
+
+            const isMule = n.tier === "mule";
+            const isSusp = n.tier === "suspicious";
+            const isCollected = collectedRef.current.has(n.id);
+            const isSelected = selectedRef.current === n.id;
+            const isCommDim = focusCid && n.communityId !== focusCid;
+            const isEchoDim = hoveredId && n.id !== hoveredId && (!hoveredNbrs || !hoveredNbrs.has(n.id));
+
+            if (isMule && !isCollected && !REDUCED_MOTION && !isEchoDim) {
+              nx += Math.sin(t * 7.5 + i * 2.1) * 1.1;
+              ny += Math.cos(t * 6.3 + i * 1.7) * 1.1;
+            }
+
+            const dx = nx - mx;
+            const dy = ny - my;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < closestD && !isCommDim) { closestD = dist; closest = { node: n, x: nx, y: ny }; }
+
+            const isHovered = dist < 22 * iconScale && !isCommDim;
+            const targetSc = isHovered || isSelected ? 1.32 : 1.0;
+            hoverScale[i] += (targetSc - hoverScale[i]) * 0.2;
+
+            ctx.globalAlpha = isCommDim ? 0.14 : isEchoDim ? 0.16 : 1.0;
+
+            if (n.isCanopy) {
+              // Collapsed Normal Canopy Cluster Orb
+              const orbR = 24 * iconScale * hoverScale[i];
+              ctx.beginPath();
+              ctx.arc(nx, ny, orbR, 0, Math.PI * 2);
+              ctx.fillStyle = "rgba(46, 230, 200, 0.08)";
+              ctx.fill();
+              ctx.strokeStyle = "rgba(46, 230, 200, 0.42)";
+              ctx.lineWidth = 1.4;
+              ctx.stroke();
+
+              ctx.font = "600 11px 'JetBrains Mono', monospace";
+              ctx.textAlign = "center";
+              ctx.fillStyle = "#2EE6C8";
+              ctx.fillText(String(n.memberCount), nx, ny + 4);
+              ctx.font = "500 9px 'JetBrains Mono', monospace";
+              ctx.fillStyle = "rgba(237, 230, 211, 0.72)";
+              ctx.fillText(`CANOPY C${n.communityId}`, nx, ny + orbR + 13);
+              ctx.globalAlpha = 1.0;
+              continue;
+            }
+
+            const deg = degreeMap.get(n.id) || 1;
+            const importance = Math.min(1.36, 0.76 + deg * 0.055 + (n.totalFlow > 80000 ? 0.16 : 0));
+            const drawSize = 25 * importance * iconScale * hoverScale[i];
+            const role = n.predictedRole || "";
+
+            // Role-distinct botanical halos
+            if (role === "Propagated Risk Associate" || (n.networkUplift >= 0.08 && n.intrinsicRisk < 0.55)) {
+              // Split Teal-to-Ember halo showing neighbor taint
+              ctx.beginPath();
+              ctx.arc(nx, ny, 14 * iconScale, 0, Math.PI);
+              ctx.strokeStyle = "#FF4B3E";
+              ctx.lineWidth = 1.8;
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.arc(nx, ny, 14 * iconScale, Math.PI, Math.PI * 2);
+              ctx.strokeStyle = "#2EE6C8";
+              ctx.lineWidth = 1.8;
+              ctx.stroke();
+            } else if (role === "Exit / Aggregator") {
+              ctx.beginPath();
+              ctx.arc(nx, ny, 15 * iconScale, 0, Math.PI * 2);
+              ctx.strokeStyle = "rgba(255, 75, 62, 0.78)";
+              ctx.lineWidth = 1.4;
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.arc(nx, ny, 19 * iconScale, 0, Math.PI * 2);
+              ctx.strokeStyle = "rgba(242, 169, 59, 0.48)";
+              ctx.lineWidth = 1.1;
+              ctx.stroke();
+            } else if (role === "Wash Node") {
+              ctx.save();
+              ctx.setLineDash([4, 3]);
+              ctx.beginPath();
+              ctx.arc(nx, ny, 15 * iconScale, t * 0.6, t * 0.6 + Math.PI * 2);
+              ctx.strokeStyle = "#F2A93B";
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+              ctx.restore();
+            } else if (role === "Ring Coordinator") {
+              ctx.beginPath();
+              ctx.arc(nx, ny, 15 * iconScale, 0, Math.PI * 2);
+              ctx.strokeStyle = "rgba(242, 169, 59, 0.85)";
+              ctx.lineWidth = 1.6;
+              ctx.stroke();
+            }
+
+            if (isMule && !isCollected && !isCommDim && !isEchoDim) {
+              const pulsePhase = REDUCED_MOTION ? 0.5 : (t * 0.9 + i * 0.17) % 1;
+              const ringR = (10 + pulsePhase * 15) * iconScale;
+              ctx.beginPath();
+              ctx.arc(nx, ny, ringR, 0, Math.PI * 2);
+              ctx.strokeStyle = `rgba(255, 75, 62, ${(1 - pulsePhase) * 0.65})`;
+              ctx.lineWidth = 1.4;
+              ctx.stroke();
+            }
+
+            if (isSelected) {
+              ctx.beginPath();
+              ctx.arc(nx, ny, 19 * iconScale, 0, Math.PI * 2);
+              ctx.strokeStyle = "rgba(237, 230, 211, 0.92)";
+              ctx.lineWidth = 1.8;
+              ctx.stroke();
+            }
+
+            const bloomAt = bloomMapRef.current.get(n.id);
+            if (bloomAt) {
+              const elapsed = (now - bloomAt) * 0.001;
+              if (elapsed < 0.9) {
+                const br = (12 + elapsed * 38) * iconScale;
+                ctx.beginPath();
+                ctx.arc(nx, ny, br, 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(237, 230, 211, ${1 - elapsed / 0.9})`;
+                ctx.lineWidth = 2.0;
+                ctx.stroke();
+              } else {
+                bloomMapRef.current.delete(n.id);
+              }
+            }
+
+            const sprite = isCollected ? sprites.collected : isMule ? sprites.mule : isSusp ? sprites.suspicious : sprites.safe;
+            ctx.drawImage(sprite, nx - drawSize * 0.5, ny - drawSize * 0.5, drawSize, drawSize);
+
+            // Smart Labels: crisp IDs on zoomed-in views, hovered/selected nodes, or key mules when spaced out
+            const showLabel =
+              isSelected ||
+              isHovered ||
+              (hoveredNbrs && hoveredNbrs.has(n.id)) ||
+              (cam.zoom >= 1.55 && !isEchoDim) ||
+              (isMule && cam.zoom >= 1.05 && !isEchoDim);
+            if (showLabel) {
+              ctx.font = "600 10px 'JetBrains Mono', monospace";
+              ctx.textAlign = "center";
+              ctx.fillStyle = isMule ? "#FFD8CC" : "#EDE6D3";
+              ctx.fillText(n.id, nx, ny + drawSize * 0.5 + 11);
+              if (cam.zoom >= 1.95 && !isEchoDim) {
+                ctx.font = "italic 11px 'Cormorant Garamond', serif";
+                ctx.fillStyle = "rgba(237, 230, 211, 0.72)";
+                ctx.fillText(`${n.predictedRole} · ${n.riskScore}`, nx, ny + drawSize * 0.5 + 22);
+              }
+            }
+            ctx.globalAlpha = 1.0;
+          }
+
+          // 4. Floating $Amount Pills along Root Echo Hovered Edges
+          if (edgeMidLabels.length > 0 && edgeMidLabels.length <= 16) {
+            ctx.font = "600 9px 'JetBrains Mono', monospace";
+            ctx.textAlign = "center";
+            edgeMidLabels.forEach(lbl => {
+              const tw = ctx.measureText(lbl.text).width + 10;
+              ctx.fillStyle = "rgba(7, 9, 10, 0.88)";
+              ctx.strokeStyle = lbl.outbound ? "rgba(255, 75, 62, 0.65)" : "rgba(46, 230, 200, 0.65)";
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.roundRect(lbl.x - tw * 0.5, lbl.y - 8, tw, 15, 6);
+              ctx.fill();
+              ctx.stroke();
+              ctx.fillStyle = lbl.outbound ? "#FF4B3E" : "#2EE6C8";
+              ctx.fillText(lbl.text, lbl.x, lbl.y + 3);
+            });
+          }
+
+          const nextId = closest ? closest.node.id : null;
+          hoveredNode = closest ? closest.node : null;
+          if (
+            nextId !== lastHoveredId ||
+            (closest && Math.hypot(closest.x - lastHoverX, closest.y - lastHoverY) > 4)
+          ) {
+            lastHoveredId = nextId;
+            lastHoverX = closest ? closest.x : -9999;
+            lastHoverY = closest ? closest.y : -9999;
+            onHoverAccount(closest);
+          }
+        }
+
+        raf = requestAnimationFrame(render);
+        return () => {
+          cancelAnimationFrame(raf);
+          canvas.removeEventListener("pointerdown", onDown);
+          canvas.removeEventListener("dblclick", onDblClick);
+          window.removeEventListener("pointermove", onMove);
+          window.removeEventListener("pointerup", onUp);
+          canvas.removeEventListener("wheel", onWheel);
+          window.removeEventListener("resize", onResize);
+        };
+      }, [layout]);
+
+      // Smoothly glide & zoom camera whenever focusCommunityId or Roots stage changes
+      useEffect(() => {
+        if (!layout || !fitRef.current) return;
+        const subset = focusCommunityId
+          ? layout.nodes.filter(n => !n.isCanopy && n.communityId === focusCommunityId)
+          : layout.nodes;
+        fitRef.current(subset.length ? subset : layout.nodes);
+      }, [focusCommunityId, isRootsView, layout]);
+
+      return html`<canvas ref=${canvasRef} className="fixed inset-0 z-0 cursor-crosshair bg-soil" />`;
+    }
+
+    // =========================================================================
+    // 5. DEPTH 4 ("DEEP SOIL" — ANIMATED MULTI-HOP LAYERING CANVAS)
+    // =========================================================================
+    function LayeringDescentCanvas({ chain }) {
+      const canvasRef = useRef(null);
+
+      useEffect(() => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        let w = (canvas.width = canvas.parentElement.clientWidth || 760);
+        let h = (canvas.height = canvas.parentElement.clientHeight || 420);
+
+        const ro = new ResizeObserver(() => {
+          w = canvas.width = canvas.parentElement.clientWidth || 760;
+          h = canvas.height = canvas.parentElement.clientHeight || 420;
+        });
+        ro.observe(canvas.parentElement);
+
+        let raf = 0;
+        const start = performance.now();
+
+        function render(now) {
+          raf = requestAnimationFrame(render);
+          const t = (now - start) * 0.001;
+          ctx.clearRect(0, 0, w, h);
+
+          if (!chain || !chain.nodes || chain.nodes.length < 2) return;
+          const nodes = chain.nodes;
+          const hops = chain.hops || [];
+          const n = nodes.length;
+          const padX = 76;
+          const stepX = (w - padX * 2) / Math.max(1, n - 1);
+          const pts = nodes.map((id, i) => ({
+            id,
+            x: padX + i * stepX,
+            y: h * 0.5 + Math.sin(i * 1.15) * 42 + (REDUCED_MOTION ? 0 : Math.sin(t * 1.3 + i) * 5),
+          }));
+
+          // Draw root tendrils between hops
+          for (let i = 0; i < pts.length - 1; i++) {
+            const a = pts[i];
+            const b = pts[i + 1];
+            const cx = (a.x + b.x) * 0.5;
+            const cy = (a.y + b.y) * 0.5 - 26;
+
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.quadraticCurveTo(cx, cy, b.x, b.y);
+            ctx.strokeStyle = "rgba(242, 169, 59, 0.48)";
+            ctx.lineWidth = 2.4;
+            ctx.stroke();
+
+            // Traveling ember spore along hop
+            const hopPhase = REDUCED_MOTION ? 0.5 : (t * 0.75 - i * 0.22 + 10) % 1;
+            const u = hopPhase;
+            const px = (1 - u) * (1 - u) * a.x + 2 * (1 - u) * u * cx + u * u * b.x;
+            const py = (1 - u) * (1 - u) * a.y + 2 * (1 - u) * u * cy + u * u * b.y;
+            ctx.beginPath();
+            ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+            ctx.fillStyle = "#FF4B3E";
+            ctx.shadowColor = "#FF4B3E";
+            ctx.shadowBlur = 14;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            if (hops[i]) {
+              ctx.font = "500 10px 'JetBrains Mono', monospace";
+              ctx.textAlign = "center";
+              ctx.fillStyle = "#F2A93B";
+              ctx.fillText(`${fmtUsd(hops[i].amount)} · ${hops[i].channel}`, cx, cy - 10);
+            }
+          }
+
+          // Nodes
+          pts.forEach((p, idx) => {
+            const isEnd = idx === 0 || idx === n - 1;
+            const col = idx === 0 ? "#2EE6C8" : idx === n - 1 ? "#FF4B3E" : "#F2A93B";
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, isEnd ? 16 : 13, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(7, 9, 10, 0.92)";
+            ctx.fill();
+            ctx.lineWidth = 2.2;
+            ctx.strokeStyle = col;
+            ctx.stroke();
+
+            ctx.font = "600 10px 'JetBrains Mono', monospace";
+            ctx.textAlign = "center";
+            ctx.fillStyle = "#EDE6D3";
+            ctx.fillText(p.id, p.x, p.y + 30);
+            ctx.fillStyle = col;
+            ctx.fillText(idx === 0 ? "ORIGIN" : idx === n - 1 ? "EXIT" : `HOP ${idx}`, p.x, p.y - 22);
+          });
+        }
+
+        raf = requestAnimationFrame(render);
+        return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+      }, [chain]);
+
+      return html`<canvas ref=${canvasRef} className="w-full h-full block" />`;
+    }
+
+    // =========================================================================
+    // 6. DEPTH 5 ("THE KNOT" — ANIMATED CIRCULAR LOOP CANVAS)
+    // =========================================================================
+    function CircularKnotCanvas({ cycle }) {
+      const canvasRef = useRef(null);
+
+      useEffect(() => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        let w = (canvas.width = canvas.parentElement.clientWidth || 560);
+        let h = (canvas.height = canvas.parentElement.clientHeight || 420);
+
+        const ro = new ResizeObserver(() => {
+          w = canvas.width = canvas.parentElement.clientWidth || 560;
+          h = canvas.height = canvas.parentElement.clientHeight || 420;
+        });
+        ro.observe(canvas.parentElement);
+
+        let raf = 0;
+        const start = performance.now();
+
+        function render(now) {
+          raf = requestAnimationFrame(render);
+          const t = (now - start) * 0.001;
+          ctx.clearRect(0, 0, w, h);
+          if (!cycle || !cycle.nodes || cycle.nodes.length < 3) return;
+
+          const cx = w * 0.5;
+          const cy = h * 0.5;
+          const R = Math.min(w, h) * 0.32;
+          const nodes = cycle.nodes;
+          const k = nodes.length;
+
+          // Subtle concentric ring aura
+          ctx.beginPath();
+          ctx.arc(cx, cy, R, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(255, 75, 62, 0.16)";
+          ctx.lineWidth = 10;
+          ctx.stroke();
+
+          const pts = nodes.map((id, i) => {
+            const a = (i / k) * Math.PI * 2 - Math.PI / 2 + (REDUCED_MOTION ? 0 : t * 0.08);
+            return { id, x: cx + Math.cos(a) * R, y: cy + Math.sin(a) * R };
+          });
+
+          for (let i = 0; i < k; i++) {
+            const a = pts[i];
+            const b = pts[(i + 1) % k];
+            const midX = (a.x + b.x) * 0.5 + (cx - (a.x + b.x) * 0.5) * -0.25;
+            const midY = (a.y + b.y) * 0.5 + (cy - (a.y + b.y) * 0.5) * -0.25;
+
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.quadraticCurveTo(midX, midY, b.x, b.y);
+            ctx.strokeStyle = "rgba(255, 75, 62, 0.55)";
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+
+            if (!REDUCED_MOTION) {
+              const u = (t * 0.6 + i / k) % 1;
+              const px = (1 - u) * (1 - u) * a.x + 2 * (1 - u) * u * midX + u * u * b.x;
+              const py = (1 - u) * (1 - u) * a.y + 2 * (1 - u) * u * midY + u * u * b.y;
+              ctx.beginPath();
+              ctx.arc(px, py, 4.2, 0, Math.PI * 2);
+              ctx.fillStyle = "#2EE6C8";
+              ctx.shadowColor = "#2EE6C8";
+              ctx.shadowBlur = 12;
+              ctx.fill();
+              ctx.shadowBlur = 0;
+            }
+          }
+
+          pts.forEach((p, idx) => {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 15, 0, Math.PI * 2);
+            ctx.fillStyle = "#07090A";
+            ctx.fill();
+            ctx.strokeStyle = "#FF4B3E";
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+
+            ctx.font = "600 10px 'JetBrains Mono', monospace";
+            ctx.textAlign = "center";
+            ctx.fillStyle = "#EDE6D3";
+            ctx.fillText(p.id, p.x, p.y + 28);
+            ctx.fillStyle = "#FF4B3E";
+            ctx.fillText(`${idx + 1}`, p.x, p.y + 3.5);
+          });
+
+          ctx.font = "600 12px 'JetBrains Mono', monospace";
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#EDE6D3";
+          ctx.fillText(`${(cycle.conservation_ratio * 100).toFixed(0)}% CONSERVED`, cx, cy - 4);
+          ctx.font = "italic 14px 'Cormorant Garamond', serif";
+          ctx.fillStyle = "#F2A93B";
+          ctx.fillText(`${fmtUsd(cycle.total_volume)} · ${cycle.duration_hours}h`, cx, cy + 16);
+        }
+
+        raf = requestAnimationFrame(render);
+        return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+      }, [cycle]);
+
+      return html`<canvas ref=${canvasRef} className="w-full h-full block" />`;
+    }
+
+    // =========================================================================
+    // 7. DEPTH 6 ("THE BLIGHT" — INTERACTIVE RISK PROPAGATION WAVE CANVAS)
+    // =========================================================================
+    function BlightWaveCanvas({ layout, selectedId, wavePulseAt, onSelectAccount }) {
+      const canvasRef = useRef(null);
+
+      useEffect(() => {
+        const canvas = canvasRef.current;
+        if (!canvas || !layout) return;
+        const ctx = canvas.getContext("2d");
+        let w = (canvas.width = canvas.parentElement.clientWidth || 720);
+        let h = (canvas.height = canvas.parentElement.clientHeight || 460);
+
+        const ro = new ResizeObserver(() => {
+          w = canvas.width = canvas.parentElement.clientWidth || 720;
+          h = canvas.height = canvas.parentElement.clientHeight || 460;
+        });
+        ro.observe(canvas.parentElement);
+
+        const focusNode = layout.nodeMap.get(selectedId) || layout.nodes[0];
+        const adjLinks = layout.links.filter(l => l.source.id === focusNode.id || l.target.id === focusNode.id);
+        const nbrIds = new Set([focusNode.id]);
+        adjLinks.forEach(l => { nbrIds.add(l.source.id); nbrIds.add(l.target.id); });
+        // 2-hop context
+        const hop2Links = layout.links.filter(l => (nbrIds.has(l.source.id) || nbrIds.has(l.target.id))).slice(0, 60);
+        const subIds = new Set([focusNode.id]);
+        hop2Links.forEach(l => { subIds.add(l.source.id); subIds.add(l.target.id); });
+        const subNodes = Array.from(subIds).map(id => layout.nodeMap.get(id)).filter(Boolean);
+
+        // Arrange radially around focusNode
+        const pos = new Map();
+        pos.set(focusNode.id, { x: 0, y: 0 });
+        const ring1 = Array.from(nbrIds).filter(id => id !== focusNode.id);
+        ring1.forEach((id, i) => {
+          const a = (i / Math.max(1, ring1.length)) * Math.PI * 2;
+          pos.set(id, { x: Math.cos(a) * 145, y: Math.sin(a) * 145 });
+        });
+        const ring2 = subNodes.map(n => n.id).filter(id => !pos.has(id));
+        ring2.forEach((id, i) => {
+          const a = (i / Math.max(1, ring2.length)) * Math.PI * 2 + 0.3;
+          pos.set(id, { x: Math.cos(a) * 255, y: Math.sin(a) * 255 });
+        });
+
+        function onClick(e) {
+          const rect = canvas.getBoundingClientRect();
+          const mx = e.clientX - rect.left - w * 0.5;
+          const my = e.clientY - rect.top - h * 0.5;
+          for (const n of subNodes) {
+            const p = pos.get(n.id);
+            if (p && Math.hypot(p.x - mx, p.y - my) < 20) {
+              onSelectAccount(n);
+              break;
+            }
+          }
+        }
+        canvas.addEventListener("click", onClick);
+
+        let raf = 0;
+        const start = performance.now();
+
+        function render(now) {
+          raf = requestAnimationFrame(render);
+          const t = (now - start) * 0.001;
+          const cx = w * 0.5;
+          const cy = h * 0.5;
+          ctx.clearRect(0, 0, w, h);
+
+          // Expanding shockwave ring from focus node
+          const waveElapsed = wavePulseAt ? (now - wavePulseAt) * 0.001 : 99;
+          if (waveElapsed < 2.2) {
+            const wr = waveElapsed * 170;
+            ctx.beginPath();
+            ctx.arc(cx, cy, wr, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(255, 75, 62, ${Math.max(0, 1 - waveElapsed / 2.2)})`;
+            ctx.lineWidth = 3;
+            ctx.stroke();
+          }
+
+          // Continuous subtle propagation rings
+          if (!REDUCED_MOTION) {
+            const p = (t * 0.45) % 1;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 22 + p * 240, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(255, 75, 62, ${(1 - p) * 0.22})`;
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+          }
+
+          hop2Links.forEach((l, idx) => {
+            const a = pos.get(l.source.id);
+            const b = pos.get(l.target.id);
+            if (!a || !b) return;
+            ctx.beginPath();
+            ctx.moveTo(cx + a.x, cy + a.y);
+            ctx.lineTo(cx + b.x, cy + b.y);
+            ctx.strokeStyle = l.isRapid ? "rgba(255, 75, 62, 0.45)" : "rgba(46, 230, 200, 0.25)";
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+
+            if (!REDUCED_MOTION) {
+              const u = (t * 0.55 + idx * 0.13) % 1;
+              const px = cx + a.x + (b.x - a.x) * u;
+              const py = cy + a.y + (b.y - a.y) * u;
+              ctx.beginPath();
+              ctx.arc(px, py, 2.5, 0, Math.PI * 2);
+              ctx.fillStyle = l.source.tier === "mule" ? "#FF4B3E" : "#F2A93B";
+              ctx.fill();
+            }
+          });
+
+          subNodes.forEach(n => {
+            const p = pos.get(n.id);
+            if (!p) return;
+            const px = cx + p.x;
+            const py = cy + p.y;
+            const isFocus = n.id === focusNode.id;
+            const col = n.tier === "mule" ? "#FF4B3E" : n.tier === "suspicious" ? "#F2A93B" : "#2EE6C8";
+
+            ctx.beginPath();
+            ctx.arc(px, py, isFocus ? 18 : 11, 0, Math.PI * 2);
+            ctx.fillStyle = "#07090A";
+            ctx.fill();
+            ctx.strokeStyle = isFocus ? "#EDE6D3" : col;
+            ctx.lineWidth = isFocus ? 2.6 : 1.8;
+            ctx.stroke();
+
+            ctx.font = "600 9px 'JetBrains Mono', monospace";
+            ctx.textAlign = "center";
+            ctx.fillStyle = col;
+            ctx.fillText(String(n.riskScore), px, py + 3);
+            ctx.fillStyle = "#EDE6D3";
+            ctx.fillText(n.id, px, py + (isFocus ? 30 : 22));
+          });
+        }
+
+        raf = requestAnimationFrame(render);
+        return () => {
+          cancelAnimationFrame(raf);
+          canvas.removeEventListener("click", onClick);
+          ro.disconnect();
+        };
+      }, [layout, selectedId, wavePulseAt]);
+
+      return html`<canvas ref=${canvasRef} className="w-full h-full block cursor-pointer" />`;
+    }
+
+    // =========================================================================
+    // 8. MAIN APP (ALL 7 INTERACTIVE DEPTHS)
+    // =========================================================================
+    const DEPTH_GAUGE = [
+      { id: "surface",   label: "Surface",   sub: "Dusk Forest",    ready: true },
+      { id: "mycelium",  label: "Mycelium",  sub: "Living Roots",   ready: true },
+      { id: "roots",     label: "Roots",     sub: "Communities",    ready: true },
+      { id: "descent",   label: "Deep Soil", sub: "Layering",       ready: true },
+      { id: "knot",      label: "The Knot",  sub: "Circular Loops", ready: true },
+      { id: "blight",    label: "The Blight",sub: "Risk Wave",      ready: true },
+      { id: "herbarium", label: "Herbarium", sub: "Case Files",     ready: true },
+    ];
+
+    function ArgusUndergroundApp() {
+      const [data, setData] = useState(null);
+      const [depth, setDepth] = useState("surface");
+      const [diving, setDiving] = useState(false);
+      const [diveProgress, setDiveProgress] = useState(0);
+      const [blinking, setBlinking] = useState(false);
+      const [hovered, setHovered] = useState(null);
+      const [selectedAccount, setSelectedAccount] = useState(null);
+      const [selectedDetail, setSelectedDetail] = useState(null);
+      const [focusCommunityId, setFocusCommunityId] = useState(null);
+      const [selectedChainIdx, setSelectedChainIdx] = useState(0);
+      const [selectedCycleIdx, setSelectedCycleIdx] = useState(0);
+      const [wavePulseAt, setWavePulseAt] = useState(0);
+      const [blightImpacts, setBlightImpacts] = useState([]);
+      const [collectedMules, setCollectedMules] = useState(() => new Set());
+      const [missionDone, setMissionDone] = useState(false);
+      const [tourStep, setTourStep] = useState(null);
+      const [cmdOpen, setCmdOpen] = useState(false);
+      const [cmdQuery, setCmdQuery] = useState("");
+      const [narratorText, setNarratorText] = useState("");
+      const [soundOn, setSoundOn] = useState(false);
+      const [herbSearch, setHerbSearch] = useState("");
+      const [herbTier, setHerbTier] = useState("mule");
+      const [uploadMsg, setUploadMsg] = useState("");
+      const [docsModalOpen, setDocsModalOpen] = useState(false);
+      const [docsData, setDocsData] = useState(null);
+      const [myceliumMode, setMyceliumMode] = useState("focus"); // 'focus' | 'full'
+      const [myceliumLens, setMyceliumLens] = useState("all"); // 'all' | 'rings' | 'cycles' | 'chains' | 'sleepers'
+      const [zoomPercent, setZoomPercent] = useState(100);
+      const zoomApiRef = useRef(null);
+
+      const alreadySeen = useMemo(() => {
+        if (REDUCED_MOTION) return true;
+        try { return sessionStorage.getItem("argus_watcher_seen") === "1"; } catch { return false; }
+      }, []);
+
+      const [introActive, setIntroActive] = useState(!alreadySeen);
+      const [headlineAlpha, setHeadlineAlpha] = useState(alreadySeen ? 0 : 1);
+      const [surfaceHeroAlpha, setSurfaceHeroAlpha] = useState(alreadySeen ? 1 : 0);
+
+      const animStateRef = useRef({
+        eyeAlpha: 1,
+        eyeX: alreadySeen ? 0.5 : 0.55,
+        eyeY: alreadySeen ? 0.17 : 0.5,
+        eyeScale: alreadySeen ? 0.34 : 1.0,
+        eyeOpen: 1.0,
+        pupilDilate: alreadySeen ? 0.35 : 0,
+        strandTighten: alreadySeen ? 0.45 : 0,
+        forestAlpha: alreadySeen ? 1 : 0,
+      });
+      const tlRef = useRef(null);
+      const audioCtxRef = useRef(null);
+      const gainRef = useRef(null);
+
+      const fetchUnderground = useCallback(async () => {
+        try {
+          const r = await fetch("/api/underground");
+          if (!r.ok) throw new Error("API error");
+          const json = await r.json();
+          setData(json);
+          if (json.accounts && json.accounts.length) {
+            setSelectedAccount(prev => {
+              if (!prev) return json.accounts[0];
+              return json.accounts.find(a => a.id === prev.id) || json.accounts[0];
+            });
+          }
+        } catch {
+          const fb = buildFallbackData();
+          setData(fb);
+          setSelectedAccount(fb.accounts[0]);
+        }
+      }, [selectedAccount]);
+
+      useEffect(() => { fetchUnderground(); }, []);
+
+      const triggerHumSwell = useCallback((peakGain = 0.09, duration = 1.4) => {
+        if (!soundOn || !audioCtxRef.current || !gainRef.current) return;
+        try {
+          const ctx = audioCtxRef.current;
+          const g = gainRef.current.gain;
+          g.cancelScheduledValues(ctx.currentTime);
+          g.setValueAtTime(0.02, ctx.currentTime);
+          g.linearRampToValueAtTime(peakGain, ctx.currentTime + duration * 0.4);
+          g.linearRampToValueAtTime(0.02, ctx.currentTime + duration);
+        } catch {}
+      }, [soundOn]);
+
+      const toggleSound = useCallback(() => {
+        setSoundOn(prev => {
+          const next = !prev;
+          try {
+            if (next) {
+              if (!audioCtxRef.current) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AC();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = "sine";
+                osc.frequency.value = 62;
+                gain.gain.value = 0.025;
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                audioCtxRef.current = ctx;
+                gainRef.current = gain;
+              } else if (audioCtxRef.current.state === "suspended") {
+                audioCtxRef.current.resume();
+              }
+              if (gainRef.current) gainRef.current.gain.value = 0.025;
+            } else if (gainRef.current) {
+              gainRef.current.gain.value = 0;
+            }
+          } catch {}
+          return next;
+        });
+      }, []);
+
+      // GSAP "The Watcher" Intro Timeline
+      useEffect(() => {
+        if (!data || alreadySeen || typeof gsap === "undefined") {
+          if (!alreadySeen) {
+            setIntroActive(false);
+            setHeadlineAlpha(0);
+            setSurfaceHeroAlpha(1);
+            animStateRef.current = {
+              eyeAlpha: 1, eyeX: 0.5, eyeY: 0.17, eyeScale: 0.34,
+              eyeOpen: 1, pupilDilate: 0.35, strandTighten: 0.45, forestAlpha: 1
+            };
+          }
+          return;
+        }
+
+        const anim = animStateRef.current;
+        const uiState = { headline: 1, hero: 0 };
+        const tl = gsap.timeline({
+          onComplete: () => {
+            setIntroActive(false);
+            try { sessionStorage.setItem("argus_watcher_seen", "1"); } catch {}
+          }
+        });
+        tlRef.current = tl;
+
+        tl.to(anim, { duration: 3.0, eyeScale: 1.04, ease: "sine.inOut" }, 0);
+        tl.to(anim, { duration: 0.16, eyeOpen: 0.05, ease: "power2.in", onStart: () => triggerHumSwell(0.08, 0.8) }, 3.0)
+          .to(anim, { duration: 0.18, eyeOpen: 1.0, ease: "power2.out" }, 3.16)
+          .to(anim, { duration: 0.28, eyeOpen: 0.04, ease: "power2.in", onStart: () => triggerHumSwell(0.11, 1.2) }, 3.45)
+          .to(anim, { duration: 0.36, eyeOpen: 1.0, ease: "power2.out" }, 3.73)
+          .to(anim, { duration: 1.1, pupilDilate: 1.0, strandTighten: 1.0, ease: "power2.inOut" }, 3.2)
+          .to(uiState, {
+            duration: 0.9,
+            headline: 0,
+            ease: "power2.out",
+            onUpdate: () => setHeadlineAlpha(uiState.headline)
+          }, 3.1);
+
+        tl.to(anim, {
+          duration: 3.1, eyeX: 0.5, eyeY: 0.17, eyeScale: 0.34, pupilDilate: 0.35, strandTighten: 0.45,
+          ease: "power3.inOut"
+        }, 4.6)
+        .to(anim, { duration: 2.8, forestAlpha: 1, ease: "power2.out" }, 5.0);
+
+        tl.to(uiState, {
+          duration: 1.0,
+          hero: 1,
+          ease: "power2.out",
+          onUpdate: () => setSurfaceHeroAlpha(uiState.hero)
+        }, 7.6);
+
+        return () => { tl.kill(); };
+      }, [data, alreadySeen, triggerHumSwell]);
+
+      const skipIntro = useCallback(() => {
+        if (tlRef.current) {
+          tlRef.current.progress(1);
+          tlRef.current.kill();
+        }
+        animStateRef.current = {
+          eyeAlpha: 1, eyeX: 0.5, eyeY: 0.17, eyeScale: 0.34,
+          eyeOpen: 1, pupilDilate: 0.35, strandTighten: 0.45, forestAlpha: 1
+        };
+        setHeadlineAlpha(0);
+        setSurfaceHeroAlpha(1);
+        setIntroActive(false);
+        try { sessionStorage.setItem("argus_watcher_seen", "1"); } catch {}
+      }, []);
+
+      const layout = useMemo(
+        () => (data ? computeMyceliumLayout(data, myceliumMode, myceliumLens, focusCommunityId) : null),
+        [data, myceliumMode, myceliumLens, focusCommunityId]
+      );
+
+      const handleExpandCanopy = useCallback((cid) => {
+        setMyceliumMode("full");
+        setMyceliumLens("all");
+        setFocusCommunityId(cid);
+      }, []);
+
+      const triggerDive = useCallback(() => {
+        if (diving) return;
+        if (introActive) skipIntro();
+        setDiving(true);
+        setDiveProgress(0);
+        let p = 0;
+        const iv = setInterval(() => {
+          p += 0.06;
+          setDiveProgress(p);
+          if (p >= 1) {
+            clearInterval(iv);
+            setBlinking(true);
+            setTimeout(() => {
+              setDiving(false);
+              setDepth("mycelium");
+              setTimeout(() => setBlinking(false), 180);
+            }, 200);
+          }
+        }, 50);
+      }, [diving, introActive, skipIntro]);
+
+      const switchDepth = useCallback((next) => {
+        if (next === depth) return;
+        if (depth === "surface" && next === "mycelium") {
+          triggerDive();
+          return;
+        }
+        if (introActive) skipIntro();
+        setBlinking(true);
+        setTimeout(() => {
+          setDepth(next);
+          setTimeout(() => setBlinking(false), 180);
+        }, 200);
+      }, [depth, triggerDive, introActive, skipIntro]);
+
+      useEffect(() => {
+        function onKey(e) {
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+            e.preventDefault();
+            setCmdOpen(v => !v);
+          } else if (e.key === "Escape") {
+            setCmdOpen(false);
+            setTourStep(null);
+            setDocsModalOpen(false);
+          }
+        }
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+      }, []);
+
+      const NARRATOR_MAP = {
+        surface: "Above ground, the forest looks calm. The Watcher sees every root—dive beneath the soil to uncover the hidden network.",
+        mycelium: "Move through the dark soil. Teal roots are ordinary accounts; pulsing ember nodes are flagged mules—click any account to inspect or collect.",
+        roots: "Louvain clustering separates healthy commercial ecosystems from insular criminal rings sharing devices and rapid pass-throughs.",
+        descent: "Deep in the soil, funds cascade rapidly across 3 to 6 intermediary layers—switching channels within minutes to obscure origin.",
+        knot: "Circular wash loops return tainted funds back to their origin inside tight temporal windows with high amount conservation.",
+        blight: "Inject a confirmed fraud seed on any account to watch risk propagate downstream and upstream across connected sleeper bridges.",
+        herbarium: "Case files, CSV ingestion, synthetic benchmark controls, and documented model assumptions live inside the Herbarium.",
+      };
+
+      const fullNarrator = NARRATOR_MAP[depth] || NARRATOR_MAP.mycelium;
+      useEffect(() => {
+        setNarratorText("");
+        let i = 0;
+        const iv = setInterval(() => {
+          i += 7;
+          setNarratorText(fullNarrator.slice(0, i));
+          if (i >= fullNarrator.length) clearInterval(iv);
+        }, 16);
+        return () => clearInterval(iv);
+      }, [depth]);
+
+      const totalMules = useMemo(() => (data ? Math.max(1, data.accounts.filter(a => a.tier === "mule").length) : 10), [data]);
+      const eyesCount = collectedMules.size;
+      const rank = eyesCount >= 18 ? "Argus" : eyesCount >= 9 ? "Deep Seer" : eyesCount >= 3 ? "Root Reader" : "Seedling Watcher";
+
+      async function handleSelectAccount(node) {
+        setSelectedAccount(node);
+        if (node.tier === "mule") {
+          setCollectedMules(prev => {
+            const next = new Set(prev);
+            next.add(node.id);
+            if (next.size >= 3) setMissionDone(true);
+            return next;
+          });
+        }
+        try {
+          const r = await fetch(`/api/accounts/${encodeURIComponent(node.id)}`);
+          if (r.ok) setSelectedDetail(await r.json());
+        } catch {}
+      }
+
+      async function handleSeedBlight(accountId, action = "set") {
+        try {
+          const r = await fetch("/api/propagate/seed", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ account_id: accountId, seed_risk: 1.0, action }),
+          });
+          if (r.ok) {
+            const res = await r.json();
+            setBlightImpacts(res.impacted_accounts || []);
+            setWavePulseAt(performance.now());
+            await fetchUnderground();
+          }
+        } catch {}
+      }
+
+      async function handleCsvUpload(e) {
+        e.preventDefault();
+        const txInput = document.getElementById("herbTxFile");
+        const accInput = document.getElementById("herbAccFile");
+        if (!txInput || !txInput.files[0]) return;
+        const fd = new FormData();
+        fd.append("transactions_file", txInput.files[0]);
+        if (accInput && accInput.files[0]) fd.append("accounts_file", accInput.files[0]);
+        setUploadMsg("Growing new transaction graph...");
+        try {
+          const r = await fetch("/api/dataset/upload", { method: "POST", body: fd });
+          const j = await r.json();
+          if (!r.ok) throw new Error(j.detail || "Upload failed");
+          setUploadMsg(`Analyzed ${j.kpis.total_accounts} accounts (${j.kpis.suspicious_accounts} flagged).`);
+          setCollectedMules(new Set());
+          await fetchUnderground();
+        } catch (err) {
+          setUploadMsg(`Error: ${err.message}`);
+        }
+      }
+
+      async function handleRegenerate() {
+        const seedVal = Math.floor(1 + Math.random() * 9000);
+        setUploadMsg("Planting fresh synthetic AML ecosystem...");
+        try {
+          await fetch("/api/dataset/generate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ seed: seedVal, num_normal_accounts: 390 }),
+          });
+          setUploadMsg(`Generated seed #${seedVal}`);
+          setCollectedMules(new Set());
+          await fetchUnderground();
+        } catch {}
+      }
+
+      async function openDocsModal() {
+        setDocsModalOpen(true);
+        if (!docsData) {
+          try {
+            const r = await fetch("/api/methodology");
+            if (r.ok) setDocsData(await r.json());
+          } catch {}
+        }
+      }
+
+      if (!data || !layout) {
+        return html`<div className="min-h-screen flex items-center justify-center bg-soil text-cream font-serif-editorial text-2xl tracking-widest">LISTENING TO THE ROOTS...</div>`;
+      }
+
+      const activeDepthIdx = DEPTH_GAUGE.findIndex(d => d.id === depth);
+      const filteredHerbAccounts = data.accounts.filter(a => {
+        if (herbTier !== "all" && a.tier !== herbTier) return false;
+        if (herbSearch.trim()) {
+          const q = herbSearch.toLowerCase();
+          return a.id.toLowerCase().includes(q) || a.alias.toLowerCase().includes(q) || (a.predictedRole || "").toLowerCase().includes(q);
+        }
+        return true;
+      });
+      const cmdMatches = cmdQuery.trim()
+        ? data.accounts.filter(a => a.id.toLowerCase().includes(cmdQuery.toLowerCase()) || a.alias.toLowerCase().includes(cmdQuery.toLowerCase())).slice(0, 8)
+        : [];
+      const activeChain = (data.multihop_chains && data.multihop_chains[selectedChainIdx]) || null;
+      const activeCycle = (data.cycles && data.cycles[selectedCycleIdx]) || null;
+
+      return html`
+        <div className=${"relative w-screen min-h-screen overflow-hidden " + (blinking ? "blink-closed" : "")}>
+          <!-- BACKGROUND CANVAS LAYER -->
+          ${depth === "surface"
+            ? html`<${WatcherSurfaceCanvas} diving=${diving} diveProgress=${diveProgress} animStateRef=${animStateRef} />`
+            : html`<${LivingMyceliumCanvas}
+                layout=${layout}
+                communities=${data.communities}
+                onHoverAccount=${setHovered}
+                onSelectAccount=${handleSelectAccount}
+                onExpandCanopy=${handleExpandCanopy}
+                collectedMules=${collectedMules}
+                selectedAccountId=${selectedAccount?.id}
+                focusCommunityId=${(depth === "roots" || depth === "mycelium") ? focusCommunityId : null}
+                zoomApiRef=${zoomApiRef}
+                onZoomChange=${setZoomPercent}
+                hasDossierOpen=${depth === "mycelium" && Boolean(selectedAccount)}
+                isRootsView=${depth === "roots"}
+              />`
+          }
+
+          <!-- Film Grain -->
+          <div className="fixed inset-0 film-grain z-10" />
+
+          <!-- Blink Eyelids -->
+          <div className="eyelid-top" />
+          <div className="eyelid-bottom" />
+
+          <!-- DIVE TITLE REVEAL -->
+          ${diving && html`
+            <div className="fixed inset-0 z-30 flex flex-col items-center justify-center pointer-events-none">
+              <svg width="420" height="90" viewBox="0 0 420 90" className="overflow-visible">
+                <path d="M 10 45 Q 110 10 210 45 T 410 45" fill="none" stroke="#2EE6C8" strokeWidth="1.5" className="root-grow-line" />
+                <path d="M 30 62 Q 150 85 260 52 T 390 66" fill="none" stroke="#FF4B3E" strokeWidth="1" className="root-grow-line" />
+              </svg>
+              <div className="font-serif-editorial text-5xl tracking-[0.32em] text-cream font-semibold -mt-12">ARGUS EYES</div>
+              <div className="font-mono-code text-xs tracking-[0.25em] text-mycelium mt-3">DESCENDING INTO THE MYCELIUM...</div>
+            </div>
+          `}
+
+          <!-- TOP-LEFT: RANK BADGE & EYES COLLECTED -->
+          <div className="fixed top-6 left-8 z-20 flex items-center gap-3">
+            <div className="dewdrop rounded-full px-4 py-2 flex items-center gap-3">
+              <span className="w-2.5 h-2.5 rounded-full bg-mycelium inline-block shadow-[0_0_8px_#2EE6C8]" />
+              <div>
+                <div className="font-serif-editorial text-lg leading-none tracking-[0.18em] text-cream font-semibold">ARGUS EYES</div>
+                <div className="font-mono-code text-[10px] tracking-[0.14em] text-mycelium mt-0.5">${rank.toUpperCase()} · ${data.kpis.total_accounts} ROOTS</div>
+              </div>
+            </div>
+            <div className="dewdrop-ember rounded-full px-4 py-2 font-mono-code text-xs text-cream">
+              EYES COLLECTED <span className="text-ember font-semibold ml-1">${eyesCount}/${totalMules}</span>
+            </div>
+          </div>
+
+          <!-- TOP-RIGHT: MISSION CHIP, SOUND TOGGLE, FIREFLY GUIDE & CTRL+K -->
+          <div className="fixed top-6 right-8 z-20 flex items-center gap-2.5">
+            <div className=${"dewdrop rounded-full px-4 py-2 font-mono-code text-[11px] flex items-center gap-2 " + (missionDone ? "mission-bloom border-mycelium text-mycelium" : "text-cream/90")}>
+              <span className=${"w-2 h-2 rounded-full " + (missionDone ? "bg-mycelium" : "bg-amber-spore")} />
+              <span>${missionDone ? "MISSION COMPLETE: 3 MULE ACCOUNTS CAUGHT" : "MISSION: COLLECT 3 PULSING MULE ACCOUNTS"}</span>
+            </div>
+            <button onClick=${openDocsModal} className="dewdrop rounded-full px-3.5 py-2 font-mono-code text-[11px] text-cream/85 hover:text-mycelium transition-colors">
+              ASSUMPTIONS
+            </button>
+            <button
+              onClick=${toggleSound}
+              className=${"dewdrop rounded-full px-3.5 py-2 font-mono-code text-[11px] transition-colors " + (soundOn ? "text-mycelium border-mycelium/60" : "text-cream/70 hover:text-cream")}
+            >
+              ${soundOn ? "SOUND ON" : "SOUND OFF"}
+            </button>
+            <button
+              onClick=${() => setTourStep(0)}
+              className="dewdrop rounded-full px-3.5 py-2 font-mono-code text-[11px] text-amber-spore hover:text-cream transition-colors"
+            >
+              ✦ FIREFLY TOUR
+            </button>
+            <button
+              onClick=${() => setCmdOpen(true)}
+              className="dewdrop rounded-full px-3.5 py-2 font-mono-code text-[11px] text-cream/85 hover:text-mycelium transition-colors"
+            >
+              ⌘K
+            </button>
+          </div>
+
+          <!-- LEFT-EDGE VERTICAL DEPTH GAUGE (ALL 7 DEPTHS ACTIVE) -->
+          <div className="fixed left-8 top-1/2 -translate-y-1/2 z-20 flex items-center">
+            <div className="relative flex flex-col gap-5 pl-6 border-l border-cream/20">
+              <div
+                style=${{ top: (activeDepthIdx * 48 + 8) + "px" }}
+                className="absolute -left-[5px] w-2.5 h-2.5 rounded-full bg-mycelium shadow-[0_0_12px_#2EE6C8] transition-all duration-500"
+              />
+              ${DEPTH_GAUGE.map(item => {
+                const active = depth === item.id;
+                return html`
+                  <button
+                    key=${item.id}
+                    onClick=${() => switchDepth(item.id)}
+                    className=${"text-left transition-all cursor-pointer " + (active ? "opacity-100 scale-[1.03]" : "opacity-65 hover:opacity-100")}
+                  >
+                    <div className=${"font-mono-code text-[11px] tracking-[0.18em] " + (active ? "text-mycelium" : "text-cream")}>
+                      ${item.label.toUpperCase()}
+                    </div>
+                    <div className="font-serif-editorial italic text-xs text-cream/75">${item.sub}</div>
+                  </button>
+                `;
+              })}
+            </div>
+          </div>
+
+          <!-- DEPTH 1: WATCHER OBSERVATORY HEADLINE -->
+          ${depth === "surface" && !diving && headlineAlpha > 0.02 && html`
+            <div style=${{ opacity: headlineAlpha }} className="fixed left-36 top-1/2 -translate-y-1/2 z-10 pointer-events-none max-w-md">
+              <div className="font-mono-code text-[11px] tracking-[0.26em] text-mycelium">FINANCIAL NETWORK OBSERVATORY</div>
+              <h1 className="font-serif-editorial text-5xl leading-[1.08] text-cream font-semibold mt-3">
+                Money moves.<br />Patterns remain.
+              </h1>
+              <p className="font-serif-editorial italic text-lg text-cream/80 mt-3">
+                Watching the hidden roots beneath every transaction.
+              </p>
+            </div>
+          `}
+
+          <!-- SKIP INTRO BUTTON -->
+          ${depth === "surface" && !diving && introActive && html`
+            <button
+              onClick=${skipIntro}
+              className="fixed bottom-20 right-8 z-30 dewdrop rounded-full px-4 py-1.5 font-mono-code text-[11px] tracking-[0.16em] text-cream/80 hover:text-mycelium transition-colors"
+            >
+              SKIP INTRO →
+            </button>
+          `}
+
+          <!-- DEPTH 1: SURFACE HERO OVERLAY -->
+          ${depth === "surface" && !diving && surfaceHeroAlpha > 0.02 && html`
+            <div style=${{ opacity: surfaceHeroAlpha }} className="fixed inset-0 z-10 pointer-events-none flex flex-col items-center justify-end pb-36">
+              <h2 className="font-serif-editorial text-5xl tracking-[0.22em] text-cream font-semibold text-center">THE UNDERGROUND</h2>
+              <p className="font-serif-editorial italic text-xl text-cream/85 mt-2">
+                Above, a quiet forest. Below, a hidden network of roots.
+              </p>
+              <button
+                onClick=${triggerDive}
+                className="pointer-events-auto mt-7 dewdrop rounded-full px-8 py-3 font-mono-code text-xs tracking-[0.24em] text-mycelium hover:bg-mycelium/15 hover:scale-105 transition-all float-slow"
+              >
+                DIVE IN ↓
+              </button>
+            </div>
+          `}
+
+          <!-- DEPTH 2 (MYCELIUM): RIGHT FLOATING ACCOUNT DOSSIER DRAWER -->
+          ${depth === "mycelium" && selectedAccount && html`
+            <div className="fixed right-8 top-24 bottom-24 w-80 z-20 dewdrop rounded-3xl p-5 flex flex-col gap-3 overflow-y-auto scroll-clean">
+              <div className="flex justify-between items-start gap-2 border-b border-cream/15 pb-3">
+                <div>
+                  <div className="font-mono-code text-[10px] tracking-[0.18em] text-mycelium">ROOT DOSSIER</div>
+                  <div className="font-mono-code text-sm font-semibold text-cream mt-0.5">${selectedAccount.id}</div>
+                  <div className="font-serif-editorial italic text-base text-cream/80">${selectedAccount.alias}</div>
+                </div>
+                <span className=${"font-mono-code text-sm font-bold px-2.5 py-1 rounded-full " + (selectedAccount.tier === "mule" ? "bg-ember/20 text-ember border border-ember/50" : selectedAccount.tier === "suspicious" ? "bg-amber-spore/20 text-amber-spore border border-amber-spore/40" : "bg-mycelium/15 text-mycelium border border-mycelium/40")}>
+                  ${selectedAccount.riskScore}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 font-mono-code text-[11px]">
+                <div className="bg-soil/60 rounded-xl p-2 border border-cream/10">
+                  <div className="text-[9px] text-cream/55">ROLE</div>
+                  <div className="text-cream truncate">${selectedAccount.predictedRole}</div>
+                </div>
+                <div className="bg-soil/60 rounded-xl p-2 border border-cream/10">
+                  <div className="text-[9px] text-cream/55">CLUSTER</div>
+                  <div className="text-mycelium">C${selectedAccount.communityId}</div>
+                </div>
+                <div className="bg-soil/60 rounded-xl p-2 border border-cream/10">
+                  <div className="text-[9px] text-cream/55">INFLOW / OUTFLOW</div>
+                  <div className="text-cream">${fmtUsd(selectedAccount.totalIn)} / ${fmtUsd(selectedAccount.totalOut)}</div>
+                </div>
+                <div className="bg-soil/60 rounded-xl p-2 border border-cream/10">
+                  <div className="text-[9px] text-cream/55">PASS-THRU / DWELL</div>
+                  <div className="text-amber-spore">${Math.round((selectedAccount.passThroughRatio || 0) * 100)}% · ${selectedAccount.minDwellMins < 9000 ? Math.round(selectedAccount.minDwellMins) + "m" : "—"}</div>
+                </div>
+              </div>
+
+              <div>
+                <div className="font-mono-code text-[10px] tracking-[0.16em] text-cream/60 mb-1.5">AI RISK DRIVERS</div>
+                <div className="space-y-1.5">
+                  ${(selectedAccount.riskDrivers || []).map((drv, idx) => html`
+                    <div key=${idx} className="font-serif-editorial text-sm bg-ember/10 border-l-2 border-ember px-2.5 py-1 rounded-r-lg text-cream/95">
+                      ${drv}
+                    </div>
+                  `)}
+                </div>
+              </div>
+
+              ${(selectedAccount.propagationSources || []).length > 0 && html`
+                <div>
+                  <div className="font-mono-code text-[10px] tracking-[0.16em] text-cream/60 mb-1.5">PROPAGATED FROM</div>
+                  <div className="space-y-1">
+                    ${selectedAccount.propagationSources.map((src, idx) => html`
+                      <div key=${idx} className="flex justify-between font-mono-code text-[10px] bg-soil/60 px-2.5 py-1.5 rounded-lg border border-cream/10">
+                        <span className="text-cream">${src.neighbor_id}</span>
+                        <span className="text-ember">+${Math.round(src.risk_contribution * 100)} pts</span>
+                      </div>
+                    `)}
+                  </div>
+                </div>
+              `}
+
+              <div className="pt-1 flex flex-col gap-2">
+                <button
+                  onClick=${() => { handleSeedBlight(selectedAccount.id, selectedAccount.isSeeded ? "remove" : "set"); switchDepth("blight"); }}
+                  className="w-full py-2 rounded-full font-mono-code text-[11px] tracking-[0.12em] bg-ember/20 border border-ember/50 text-ember hover:bg-ember/30 transition-colors"
+                >
+                  ${selectedAccount.isSeeded ? "REMOVE BLIGHT SEED" : "INJECT BLIGHT WAVE (SEED 100%)"}
+                </button>
+              </div>
+            </div>
+          `}
+
+          <!-- DEPTH 3 (ROOTS): SIDE-BY-SIDE COMMUNITY LIST + OPEN INTERACTIVE GRAPH STAGE -->
+          ${depth === "roots" && (() => {
+            const activeComm = data.communities.find(c => c.community_id === focusCommunityId) || null;
+            return html`
+              <!-- Left Compact Community Selector Sidebar -->
+              <div className="fixed left-44 top-24 bottom-24 w-80 z-20 dewdrop rounded-3xl p-4 flex flex-col gap-3">
+                <div className="flex items-center justify-between border-b border-cream/15 pb-2.5">
+                  <div>
+                    <div className="font-mono-code text-[10px] tracking-[0.18em] text-mycelium">LOUVAIN CLUSTERS</div>
+                    <h2 className="font-serif-editorial text-xl text-cream">Communities (${data.communities.length})</h2>
+                  </div>
+                  ${focusCommunityId && html`
+                    <button onClick=${() => setFocusCommunityId(null)} className="dewdrop rounded-full px-3 py-1 font-mono-code text-[10px] text-mycelium hover:text-cream">
+                      ALL
+                    </button>
+                  `}
+                </div>
+                <div className="flex-1 overflow-y-auto scroll-clean space-y-2 pr-1">
+                  ${data.communities.map(c => {
+                    const isAlert = c.community_risk_score >= 0.42 || c.suspicious_member_count >= 2;
+                    const isFocused = focusCommunityId === c.community_id;
+                    return html`
+                      <div
+                        key=${c.community_id}
+                        onClick=${() => setFocusCommunityId(isFocused ? null : c.community_id)}
+                        className=${(isAlert ? "dewdrop-ember" : "dewdrop") + " rounded-2xl p-3 cursor-pointer transition-all " + (isFocused ? "ring-2 ring-mycelium bg-mycelium/10" : "hover:border-cream/40")}
+                      >
+                        <div className="flex justify-between items-start gap-2">
+                          <div>
+                            <div className="font-mono-code text-[10px] text-mycelium">CLUSTER C${c.community_id}</div>
+                            <div className="font-serif-editorial text-base text-cream font-semibold leading-tight">${c.suspected_typology}</div>
+                          </div>
+                          <span className=${"font-mono-code text-[11px] px-2 py-0.5 rounded-full " + (isAlert ? "bg-ember/25 text-ember" : "bg-mycelium/15 text-mycelium")}>
+                            ${Math.round(c.community_risk_score * 100)}
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-3 gap-1.5 mt-2 font-mono-code text-[9px] text-cream/80">
+                          <div><span className="block text-cream/50">MEMBERS</span>${c.size} (${c.suspicious_member_count})</div>
+                          <div><span className="block text-cream/50">INSULAR</span>${Math.round(c.insularity_ratio * 100)}%</div>
+                          <div><span className="block text-cream/50">LOOP/HOP</span>${c.cycle_count} / ${c.multihop_count}</div>
+                        </div>
+                      </div>
+                    `;
+                  })}
+                </div>
+              </div>
+
+              <!-- Top-Right Compact Ring Inspection Pill (Leaves center-right stage wide open!) -->
+              <div className="fixed top-24 right-8 z-20 dewdrop rounded-2xl px-4 py-3 max-w-sm flex items-center gap-4">
+                <div>
+                  <div className="font-mono-code text-[10px] tracking-[0.16em] text-mycelium">
+                    ${activeComm ? `INSPECTING CLUSTER C${activeComm.community_id}` : "SELECT A COMMUNITY ON THE LEFT"}
+                  </div>
+                  <div className="font-serif-editorial text-lg text-cream leading-tight mt-0.5">
+                    ${activeComm ? `${activeComm.suspected_typology} (${activeComm.size} accts)` : "Click any cluster card to zoom & isolate its network"}
+                  </div>
+                  ${activeComm && html`
+                    <div className="font-mono-code text-[10px] text-cream/75 mt-1">
+                      Vol: ${fmtUsd(activeComm.internal_volume)} · Shared Dev: ${activeComm.shared_device_nodes} · Rapid: ${activeComm.rapid_turnaround_nodes}
+                    </div>
+                  `}
+                </div>
+                ${activeComm && html`
+                  <button
+                    onClick=${() => { setMyceliumLens("all"); switchDepth("mycelium"); }}
+                    className="shrink-0 px-3 py-1.5 rounded-full bg-mycelium/20 border border-mycelium/50 font-mono-code text-[10px] text-mycelium hover:bg-mycelium/30"
+                  >
+                    EXPLORE →
+                  </button>
+                `}
+              </div>
+
+              <!-- Roots Stage Zoom HUD -->
+              <div className="fixed bottom-6 right-8 z-20 dewdrop rounded-full px-2 py-1 flex items-center gap-1 font-mono-code text-[11px]">
+                <button onClick=${() => zoomApiRef.current && zoomApiRef.current.zoomOut()} className="w-7 h-7 rounded-full hover:bg-cream/10 text-cream">−</button>
+                <span className="px-2 text-mycelium min-w-[46px] text-center">${zoomPercent}%</span>
+                <button onClick=${() => zoomApiRef.current && zoomApiRef.current.zoomIn()} className="w-7 h-7 rounded-full hover:bg-cream/10 text-cream">+</button>
+                <button onClick=${() => zoomApiRef.current && zoomApiRef.current.fitAll()} className="px-2.5 py-1 rounded-full hover:bg-cream/10 text-[10px] text-cream/85">FIT</button>
+              </div>
+            `;
+          })()}
+
+          <!-- DEPTH 4 (DEEP SOIL): MULTI-HOP LAYERING CASCADES -->
+          ${depth === "descent" && html`
+            <div className="fixed inset-x-48 top-24 bottom-24 z-20 grid grid-cols-12 gap-4">
+              <div className="col-span-4 dewdrop rounded-3xl p-4 overflow-y-auto scroll-clean">
+                <div className="font-mono-code text-[10px] tracking-[0.2em] text-amber-spore mb-2">RAPID LAYERING CASCADES (${data.multihop_chains.length})</div>
+                <div className="space-y-2">
+                  ${data.multihop_chains.map((ch, idx) => html`
+                    <div
+                      key=${ch.chain_id}
+                      onClick=${() => setSelectedChainIdx(idx)}
+                      className=${"p-3 rounded-2xl cursor-pointer transition-all border " + (selectedChainIdx === idx ? "bg-amber-spore/15 border-amber-spore/60" : "bg-soil/50 border-cream/10 hover:border-cream/30")}
+                    >
+                      <div className="flex justify-between font-mono-code text-xs">
+                        <span className="text-cream font-semibold">${ch.chain_id} · ${ch.hop_count} Hops</span>
+                        <span className="text-amber-spore">${Math.round(ch.layering_score * 100)}</span>
+                      </div>
+                      <div className="font-mono-code text-[10px] text-cream/70 mt-1">
+                        ${fmtUsd(ch.initial_amount)} → ${fmtUsd(ch.final_amount)} (${Math.round(ch.retention_ratio * 100)}% retained · ${ch.elapsed_hours}h)
+                      </div>
+                    </div>
+                  `)}
+                </div>
+              </div>
+              <div className="col-span-8 dewdrop rounded-3xl p-5 flex flex-col">
+                <div className="flex justify-between items-center border-b border-cream/15 pb-3">
+                  <div>
+                    <div className="font-mono-code text-[10px] tracking-[0.2em] text-mycelium">MULTI-HOP FUNNEL TRAIL</div>
+                    <div className="font-serif-editorial text-2xl text-cream">${activeChain ? `${activeChain.chain_id}: ${activeChain.source_account} → ${activeChain.exit_account}` : "No layering chains"}</div>
+                  </div>
+                  ${activeChain && html`
+                    <div className="font-mono-code text-xs text-amber-spore">
+                      Med. Dwell: ${activeChain.median_hop_dwell_mins}m · ${activeChain.channel_switches} Channels
+                    </div>
+                  `}
+                </div>
+                <div className="flex-1 min-h-0">
+                  <${LayeringDescentCanvas} chain=${activeChain} />
+                </div>
+              </div>
+            </div>
+          `}
+
+          <!-- DEPTH 5 (THE KNOT): CIRCULAR WASH LOOPS -->
+          ${depth === "knot" && html`
+            <div className="fixed inset-x-48 top-24 bottom-24 z-20 grid grid-cols-12 gap-4">
+              <div className="col-span-4 dewdrop-ember rounded-3xl p-4 overflow-y-auto scroll-clean">
+                <div className="font-mono-code text-[10px] tracking-[0.2em] text-ember mb-2">CIRCULAR WASH LOOPS (${data.cycles.length})</div>
+                <div className="space-y-2">
+                  ${data.cycles.map((c, idx) => html`
+                    <div
+                      key=${c.cycle_id}
+                      onClick=${() => setSelectedCycleIdx(idx)}
+                      className=${"p-3 rounded-2xl cursor-pointer transition-all border " + (selectedCycleIdx === idx ? "bg-ember/20 border-ember/60" : "bg-soil/50 border-cream/10 hover:border-cream/30")}
+                    >
+                      <div className="flex justify-between font-mono-code text-xs">
+                        <span className="text-cream font-semibold">${c.cycle_id} · ${c.length}-Node Ring</span>
+                        <span className="text-ember">${Math.round(c.suspicion_score * 100)}</span>
+                      </div>
+                      <div className="font-mono-code text-[10px] text-cream/70 mt-1">
+                        Vol: ${fmtUsd(c.total_volume)} · Conservation: ${Math.round(c.conservation_ratio * 100)}% · ${c.duration_hours}h
+                      </div>
+                      <div className="font-mono-code text-[10px] text-mycelium mt-1 truncate">${c.nodes.join(" → ")} → ${c.nodes[0]}</div>
+                    </div>
+                  `)}
+                </div>
+              </div>
+              <div className="col-span-8 dewdrop-ember rounded-3xl p-5 flex flex-col">
+                <div className="flex justify-between items-center border-b border-cream/15 pb-3">
+                  <div>
+                    <div className="font-mono-code text-[10px] tracking-[0.2em] text-ember">TEMPORAL ROUND-TRIP ORBIT</div>
+                    <div className="font-serif-editorial text-2xl text-cream">${activeCycle ? `${activeCycle.cycle_id}: ${activeCycle.length}-Hop Closed Loop` : "No circular wash loops"}</div>
+                  </div>
+                </div>
+                <div className="flex-1 min-h-0">
+                  <${CircularKnotCanvas} cycle=${activeCycle} />
+                </div>
+              </div>
+            </div>
+          `}
+
+          <!-- DEPTH 6 (THE BLIGHT): INTERACTIVE RISK PROPAGATION WAVE -->
+          ${depth === "blight" && html`
+            <div className="fixed inset-x-48 top-24 bottom-24 z-20 grid grid-cols-12 gap-4">
+              <div className="col-span-8 dewdrop-ember rounded-3xl p-5 flex flex-col">
+                <div className="flex justify-between items-center border-b border-cream/15 pb-3 gap-3">
+                  <div>
+                    <div className="font-mono-code text-[10px] tracking-[0.2em] text-ember">BIDIRECTIONAL RISK PROPAGATION</div>
+                    <div className="font-serif-editorial text-2xl text-cream">
+                      Epicenter: ${selectedAccount ? `${selectedAccount.id} (${selectedAccount.alias})` : "Select Node"}
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    ${selectedAccount && html`
+                      <button
+                        onClick=${() => handleSeedBlight(selectedAccount.id, "set")}
+                        className="px-4 py-2 rounded-full font-mono-code text-[11px] bg-ember/25 border border-ember text-cream hover:bg-ember/40 transition-colors"
+                      >
+                        UNLEASH BLIGHT WAVE (100%)
+                      </button>
+                    `}
+                    ${Object.keys(data.manual_seeds || {}).length > 0 && html`
+                      <button
+                        onClick=${() => handleSeedBlight(null, "clear")}
+                        className="px-3.5 py-2 rounded-full font-mono-code text-[11px] dewdrop text-mycelium"
+                      >
+                        CLEAR SEEDS
+                      </button>
+                    `}
+                  </div>
+                </div>
+                <div className="flex-1 min-h-0">
+                  <${BlightWaveCanvas} layout=${layout} selectedId=${selectedAccount?.id} wavePulseAt=${wavePulseAt} onSelectAccount=${handleSelectAccount} />
+                </div>
+              </div>
+              <div className="col-span-4 dewdrop rounded-3xl p-4 overflow-y-auto scroll-clean flex flex-col gap-3">
+                <div>
+                  <div className="font-mono-code text-[10px] tracking-[0.18em] text-ember">PROPAGATED NETWORK IMPACT</div>
+                  <div className="font-serif-editorial italic text-sm text-cream/75 mt-1">
+                    Click any neighbor in the wave or unleash a fraud seed to measure upstream/downstream taint.
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  ${(blightImpacts.length > 0
+                    ? blightImpacts.map(imp => html`
+                        <div key=${imp.account_id} className="p-2.5 rounded-xl bg-soil/65 border border-ember/30 flex justify-between font-mono-code text-[11px]">
+                          <div>
+                            <div className="text-cream font-semibold">${imp.account_id}</div>
+                            <div className="text-[10px] text-cream/60">${imp.predicted_role}</div>
+                          </div>
+                          <div className="text-right">
+                            <div className="text-ember font-bold">${Math.round(imp.new_risk * 100)}</div>
+                            <div className="text-[10px] text-mycelium">+${Math.round(imp.delta * 100)} uplift</div>
+                          </div>
+                        </div>
+                      `)
+                    : data.accounts
+                        .filter(a => a.networkUplift > 0.04)
+                        .slice(0, 12)
+                        .map(a => html`
+                          <div
+                            key=${a.id}
+                            onClick=${() => handleSelectAccount(a)}
+                            className="p-2.5 rounded-xl bg-soil/65 border border-cream/10 hover:border-ember/40 cursor-pointer flex justify-between font-mono-code text-[11px]"
+                          >
+                            <div>
+                              <div className="text-cream font-semibold">${a.id}</div>
+                              <div className="text-[10px] text-cream/60">${a.predictedRole}</div>
+                            </div>
+                            <div className="text-right">
+                              <div className="text-ember font-bold">${a.riskScore}</div>
+                              <div className="text-[10px] text-amber-spore">+${Math.round(a.networkUplift * 100)} uplift</div>
+                            </div>
+                          </div>
+                        `)
+                  )}
+                </div>
+              </div>
+            </div>
+          `}
+
+          <!-- DEPTH 7 (HERBARIUM): CASE FILES, CSV UPLOAD & ASSUMPTIONS -->
+          ${depth === "herbarium" && html`
+            <div className="fixed inset-x-48 top-24 bottom-24 z-20 grid grid-cols-12 gap-4">
+              <div className="col-span-8 dewdrop rounded-3xl p-5 flex flex-col min-h-0">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-cream/15 pb-3">
+                  <div>
+                    <div className="font-mono-code text-[10px] tracking-[0.2em] text-mycelium">FORENSIC HERBARIUM</div>
+                    <h2 className="font-serif-editorial text-2xl text-cream">Account Case Files (${filteredHerbAccounts.length})</h2>
+                  </div>
+                  <div className="flex gap-2">
+                    <input
+                      value=${herbSearch}
+                      onChange=${e => setHerbSearch(e.target.value)}
+                      placeholder="Filter ID, alias, role..."
+                      className="bg-soil/80 border border-cream/20 rounded-full px-3.5 py-1.5 font-mono-code text-xs text-cream focus:outline-none focus:border-mycelium"
+                    />
+                    <select
+                      value=${herbTier}
+                      onChange=${e => setHerbTier(e.target.value)}
+                      className="bg-soil/80 border border-cream/20 rounded-full px-3 py-1.5 font-mono-code text-xs text-cream"
+                    >
+                      <option value="mule">Mule / Flagged</option>
+                      <option value="suspicious">Elevated</option>
+                      <option value="safe">Normal</option>
+                      <option value="all">All Accounts</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="flex-1 overflow-y-auto scroll-clean mt-2">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="font-mono-code text-[10px] text-cream/55 border-b border-cream/15">
+                        <th className="py-2">ACCOUNT</th>
+                        <th className="py-2">ROLE</th>
+                        <th className="py-2">RISK</th>
+                        <th className="py-2">UPLIFT</th>
+                        <th className="py-2">PASS-THRU</th>
+                        <th className="py-2">VOLUME</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${filteredHerbAccounts.slice(0, 80).map(a => html`
+                        <tr
+                          key=${a.id}
+                          onClick=${() => { handleSelectAccount(a); switchDepth("mycelium"); }}
+                          className="border-b border-cream/10 hover:bg-cream/5 cursor-pointer font-mono-code text-[11px]"
+                        >
+                          <td className="py-2"><div className="text-cream font-semibold">${a.id}</div><div className="text-[10px] text-cream/60">${a.alias}</div></td>
+                          <td className="py-2 text-cream/85">${a.predictedRole}</td>
+                          <td className="py-2"><span className=${a.tier === "mule" ? "text-ember font-bold" : a.tier === "suspicious" ? "text-amber-spore" : "text-mycelium"}>${a.riskScore}</span></td>
+                          <td className="py-2 text-amber-spore">+${Math.round(a.networkUplift * 100)}</td>
+                          <td className="py-2 text-cream/80">${Math.round((a.passThroughRatio || 0) * 100)}%</td>
+                          <td className="py-2 text-cream">${fmtUsd(a.totalFlow)}</td>
+                        </tr>
+                      `)}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="col-span-4 dewdrop rounded-3xl p-5 flex flex-col gap-4 overflow-y-auto scroll-clean">
+                <div>
+                  <div className="font-mono-code text-[10px] tracking-[0.2em] text-mycelium">DATA INGESTION LAYER</div>
+                  <h3 className="font-serif-editorial text-xl text-cream mt-0.5">Upload Custom Ledger CSV</h3>
+                  <p className="font-serif-editorial italic text-sm text-cream/75 mt-1">
+                    Required: source_account, target_account, amount, timestamp.
+                  </p>
+                </div>
+                <form onSubmit=${handleCsvUpload} className="space-y-3 font-mono-code text-[11px]">
+                  <div>
+                    <label className="block text-cream/60 mb-1">TRANSACTIONS CSV</label>
+                    <input id="herbTxFile" type="file" accept=".csv" required className="w-full text-cream/80" />
+                  </div>
+                  <div>
+                    <label className="block text-cream/60 mb-1">ACCOUNTS METADATA (OPTIONAL)</label>
+                    <input id="herbAccFile" type="file" accept=".csv" className="w-full text-cream/80" />
+                  </div>
+                  <button type="submit" className="w-full py-2 rounded-full bg-mycelium/20 border border-mycelium/60 text-mycelium hover:bg-mycelium/30 transition-colors">
+                    ANALYZE UPLOADED CSV
+                  </button>
+                </form>
+                <div className="flex gap-2">
+                  <a href="/api/dataset/template" className="flex-1 text-center py-2 rounded-full dewdrop font-mono-code text-[10px] text-cream hover:text-mycelium">
+                    CSV TEMPLATE
+                  </a>
+                  <button onClick=${handleRegenerate} className="flex-1 py-2 rounded-full dewdrop-amber font-mono-code text-[10px] text-amber-spore hover:text-cream">
+                    NEW SYNTHETIC
+                  </button>
+                </div>
+                ${uploadMsg && html`<div className="font-mono-code text-[11px] text-mycelium">${uploadMsg}</div>`}
+                <div className="border-t border-cream/15 pt-3">
+                  <div className="font-mono-code text-[10px] tracking-[0.16em] text-cream/60 mb-2">NETWORK SUMMARY</div>
+                  <div className="grid grid-cols-2 gap-2 font-mono-code text-[10px]">
+                    <div className="bg-soil/60 p-2 rounded-xl"><span className="text-cream/50 block">FLAGGED</span>${data.kpis.suspicious_accounts} accounts</div>
+                    <div className="bg-soil/60 p-2 rounded-xl"><span className="text-cream/50 block">PROPAGATED</span>${data.kpis.propagated_only_flags} sleepers</div>
+                    <div className="bg-soil/60 p-2 rounded-xl"><span className="text-cream/50 block">WASH LOOPS</span>${data.kpis.circular_loops_detected} cycles</div>
+                    <div className="bg-soil/60 p-2 rounded-xl"><span className="text-cream/50 block">LAYERING</span>${data.kpis.multihop_chains_detected} chains</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `}
+
+          <!-- HOVER ACCOUNT TOOLTIP (DEWDROP) -->
+          ${(depth === "mycelium" || depth === "roots") && hovered && html`
+            <div style=${{ left: Math.min(window.innerWidth - 280, hovered.x + 18) + "px", top: Math.max(80, hovered.y - 14) + "px" }} className="fixed z-30 pointer-events-none dewdrop rounded-2xl px-4 py-2.5">
+              <div className="font-mono-code text-xs text-cream">${hovered.node.id} · ${hovered.node.alias}</div>
+              <div className="font-mono-code text-[11px] mt-1 flex gap-3">
+                <span className=${hovered.node.tier === "mule" ? "text-ember" : hovered.node.tier === "suspicious" ? "text-amber-spore" : "text-mycelium"}>
+                  ${hovered.node.isCanopy ? "NORMAL CANOPY" : `${hovered.node.tier.toUpperCase()} (${hovered.node.riskScore})`}
+                </span>
+                <span className="text-cream/80">${fmtUsd(hovered.node.totalFlow)}</span>
+              </div>
+              <div className="font-serif-editorial italic text-xs text-cream/80 mt-0.5">
+                ${hovered.node.isCanopy
+                  ? "Click to expand this normal cluster"
+                  : hovered.node.tier === "mule"
+                    ? "Click to inspect & collect · Double-click to zoom"
+                    : "Click to inspect · Double-click to zoom"}
+              </div>
+            </div>
+          `}
+
+          <!-- DEPTH 2 (MYCELIUM): FLOATING LENS BAR, LEGEND & ZOOM HUD -->
+          ${depth === "mycelium" && html`
+            <div className="fixed top-20 left-1/2 -translate-x-1/2 z-20 flex flex-wrap items-center justify-center gap-2 max-w-3xl">
+              <div className="dewdrop rounded-full p-1 flex items-center gap-1 font-mono-code text-[10px]">
+                <button
+                  onClick=${() => { setMyceliumMode("focus"); setFocusCommunityId(null); }}
+                  className=${"px-3 py-1 rounded-full transition-colors " + (myceliumMode === "focus" ? "bg-mycelium/20 text-mycelium" : "text-cream/70 hover:text-cream")}
+                >
+                  RINGS FOCUS
+                </button>
+                <button
+                  onClick=${() => { setMyceliumMode("full"); setFocusCommunityId(null); }}
+                  className=${"px-3 py-1 rounded-full transition-colors " + (myceliumMode === "full" ? "bg-mycelium/20 text-mycelium" : "text-cream/70 hover:text-cream")}
+                >
+                  FULL (${data.accounts.length})
+                </button>
+              </div>
+
+              <div className="dewdrop rounded-full p-1 flex items-center gap-1 font-mono-code text-[10px]">
+                ${[
+                  { id: "all", label: "ALL" },
+                  { id: "rings", label: "MULE RINGS" },
+                  { id: "cycles", label: "WASH LOOPS" },
+                  { id: "chains", label: "LAYERING" },
+                  { id: "sleepers", label: "PROPAGATED" },
+                ].map(item => html`
+                  <button
+                    key=${item.id}
+                    onClick=${() => { setMyceliumLens(item.id); setFocusCommunityId(null); }}
+                    className=${"px-2.5 py-1 rounded-full transition-colors " + (myceliumLens === item.id ? "bg-ember/25 text-cream border border-ember/50" : "text-cream/70 hover:text-cream")}
+                  >
+                    ${item.label}
+                  </button>
+                `)}
+              </div>
+
+              ${focusCommunityId && html`
+                <button
+                  onClick=${() => setFocusCommunityId(null)}
+                  className="dewdrop rounded-full px-3 py-1.5 font-mono-code text-[10px] text-amber-spore hover:text-cream"
+                >
+                  CLEAR C${focusCommunityId} FILTER ✕
+                </button>
+              `}
+            </div>
+
+            <!-- Bottom-Left Role Legend -->
+            <div className="fixed bottom-6 left-8 z-20 dewdrop rounded-2xl px-3.5 py-2.5 font-mono-code text-[10px] space-y-1">
+              <div className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-ember inline-block" /> <span className="text-cream/85">Mule / Wash / Exit</span></div>
+              <div className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-amber-spore inline-block" /> <span className="text-cream/85">Coordinator / Elevated</span></div>
+              <div className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-mycelium inline-block" /> <span className="text-cream/85">Normal / Canopy Orb</span></div>
+              <div className="flex items-center gap-2"><span className="w-2 h-2 rounded-full border border-ember bg-mycelium inline-block" /> <span className="text-cream/85">Propagated Sleeper</span></div>
+            </div>
+
+            <!-- Zoom Controls HUD -->
+            <div className=${"fixed bottom-6 z-20 dewdrop rounded-full px-2 py-1 flex items-center gap-1 font-mono-code text-[11px] transition-all " + (selectedAccount ? "right-[23rem]" : "right-8")}>
+              <button
+                onClick=${() => zoomApiRef.current && zoomApiRef.current.zoomOut()}
+                className="w-7 h-7 rounded-full hover:bg-cream/10 text-cream"
+                title="Zoom out"
+              >−</button>
+              <span className="px-2 text-mycelium min-w-[46px] text-center">${zoomPercent}%</span>
+              <button
+                onClick=${() => zoomApiRef.current && zoomApiRef.current.zoomIn()}
+                className="w-7 h-7 rounded-full hover:bg-cream/10 text-cream"
+                title="Zoom in"
+              >+</button>
+              <button
+                onClick=${() => zoomApiRef.current && zoomApiRef.current.fitAll()}
+                className="px-2.5 py-1 rounded-full hover:bg-cream/10 text-[10px] text-cream/85"
+                title="Fit network to view"
+              >FIT</button>
+            </div>
+          `}
+
+          <!-- ARGUS NARRATOR (BOTTOM) -->
+          <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-20 text-center max-w-2xl px-6">
+            <div className="dewdrop rounded-full px-6 py-2.5">
+              <p className="font-serif-editorial italic text-base text-cream/95">"${narratorText}"</p>
+            </div>
+          </div>
+
+          <!-- FIREFLY GUIDE TOUR POPOVER -->
+          ${tourStep !== null && html`
+            <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 dewdrop rounded-3xl px-6 py-4 max-w-md text-center">
+              <div className="font-mono-code text-[10px] tracking-[0.2em] text-amber-spore">✦ FIREFLY GUIDE · STEP ${tourStep + 1}/3</div>
+              <p className="font-serif-editorial text-lg text-cream mt-1.5">
+                ${tourStep === 0
+                  ? "Trees above ground are everyday bank accounts. Beneath them, glowing mycelium threads carry money between roots."
+                  : tourStep === 1
+                    ? "Move your cursor over the dark soil: nearby accounts brighten. Ember-red pulsing nodes are confirmed money-mules—click them to collect & inspect."
+                    : "Use the Depth Gauge on the left to descend further: explore Louvain rings (Roots), layering cascades (Deep Soil), circular wash loops (The Knot), and live risk waves (The Blight)."}
+              </p>
+              <div className="mt-3 flex justify-center gap-4">
+                ${tourStep < 2
+                  ? html`<button onClick=${() => setTourStep(tourStep + 1)} className="font-mono-code text-xs text-mycelium">NEXT →</button>`
+                  : html`<button onClick=${() => setTourStep(null)} className="font-mono-code text-xs text-mycelium">GOT IT ✓</button>`}
+              </div>
+            </div>
+          `}
+
+          <!-- ASSUMPTIONS & LIMITATIONS MODAL -->
+          ${docsModalOpen && html`
+            <div onClick=${() => setDocsModalOpen(false)} className="fixed inset-0 z-50 bg-soil/85 backdrop-blur-md flex items-center justify-center p-6">
+              <div onClick=${e => e.stopPropagation()} className="w-full max-w-2xl max-h-[82vh] overflow-y-auto scroll-clean dewdrop rounded-3xl p-7">
+                <div className="flex justify-between items-center border-b border-cream/15 pb-3">
+                  <div>
+                    <div className="font-mono-code text-[10px] tracking-[0.2em] text-mycelium">ARGUS EYES METHODOLOGY</div>
+                    <h3 className="font-serif-editorial text-2xl text-cream">Assumptions &amp; Limitations</h3>
+                  </div>
+                  <button onClick=${() => setDocsModalOpen(false)} className="font-mono-code text-sm text-cream/70 hover:text-cream">✕</button>
+                </div>
+                ${docsData ? html`
+                  <div className="mt-4 space-y-4 font-serif-editorial text-base text-cream/90">
+                    <div>
+                      <div className="font-mono-code text-[10px] tracking-[0.18em] text-mycelium mb-1.5">PIPELINE ARCHITECTURE</div>
+                      <ul className="space-y-1 list-disc pl-5">${docsData.pipeline_stages.map((s, i) => html`<li key=${i}><strong>${s.stage}:</strong> ${s.summary}</li>`)}</ul>
+                    </div>
+                    <div>
+                      <div className="font-mono-code text-[10px] tracking-[0.18em] text-amber-spore mb-1.5">KEY ASSUMPTIONS</div>
+                      <ul className="space-y-1 list-disc pl-5">${docsData.assumptions.map((a, i) => html`<li key=${i}>${a}</li>`)}</ul>
+                    </div>
+                    <div>
+                      <div className="font-mono-code text-[10px] tracking-[0.18em] text-ember mb-1.5">LIMITATIONS</div>
+                      <ul className="space-y-1 list-disc pl-5">${docsData.limitations.map((l, i) => html`<li key=${i}>${l}</li>`)}</ul>
+                    </div>
+                  </div>
+                ` : html`<div className="py-8 text-center font-mono-code text-xs text-cream/60">Loading documentation...</div>`}
+              </div>
+            </div>
+          `}
+
+          <!-- CTRL+K COMMAND PALETTE -->
+          ${cmdOpen && html`
+            <div onClick=${() => setCmdOpen(false)} className="fixed inset-0 z-50 bg-soil/80 backdrop-blur-md flex items-start justify-center pt-32">
+              <div onClick={e => e.stopPropagation()} className="w-full max-w-lg dewdrop rounded-3xl p-6">
+                <input
+                  autoFocus
+                  value=${cmdQuery}
+                  onChange=${e => setCmdQuery(e.target.value)}
+                  placeholder="Jump to depth or search account ID..."
+                  className="w-full bg-transparent border-b border-cream/20 pb-2 font-mono-code text-sm text-cream focus:outline-none focus:border-mycelium"
+                />
+                <div className="mt-3 space-y-1 max-h-64 overflow-y-auto scroll-clean">
+                  ${cmdMatches.map(a => html`
+                    <button
+                      key=${a.id}
+                      onClick=${() => { handleSelectAccount(a); switchDepth("mycelium"); setCmdOpen(false); }}
+                      className="w-full text-left px-3 py-2 rounded-xl hover:bg-cream/5 flex justify-between font-mono-code text-xs"
+                    >
+                      <span className="text-cream">${a.id} · ${a.alias}</span>
+                      <span className=${a.tier === "mule" ? "text-ember" : "text-mycelium"}>${a.riskScore}</span>
+                    </button>
+                  `)}
+                  ${DEPTH_GAUGE.map(d => html`
+                    <button
+                      key=${d.id}
+                      onClick=${() => { switchDepth(d.id); setCmdOpen(false); }}
+                      className="w-full text-left px-3 py-2 rounded-xl hover:bg-cream/5 flex justify-between font-mono-code text-xs"
+                    >
+                      <span className="text-cream">${d.label} — ${d.sub}</span>
+                      <span className="text-mycelium">DEPTH</span>
+                    </button>
+                  `)}
+                </div>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(html`<${ArgusUndergroundApp} />`);
+  })();
+  </script>
+</body>
+</html>
